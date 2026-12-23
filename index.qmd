@@ -7,7 +7,7 @@
   <div id="search-results" class="search-ui-results"></div>
 </div>
 
-:::: {.lectures}
+:::: {.lectures .cluster}
 
 ### 線を引いて分ける {.sec .cat1}
 ::: {.grid .cat1}
@@ -29,6 +29,10 @@
 :::
 
 ::::
+
+<!-- カテゴリを散布図のかたまりとして描く（この一覧ページだけで使う） -->
+<link rel="stylesheet" href="cluster-index.css">
+<script defer src="cluster-index.js"></script>
 
 <script>
 document.addEventListener('keydown', function(e) {
