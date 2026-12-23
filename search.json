@@ -1,0 +1,674 @@
+[
+  {
+    "objectID": "threshold.html#どちらが迷惑メール",
+    "href": "threshold.html#どちらが迷惑メール",
+    "title": "閾値で分類する",
+    "section": "どちらが迷惑メール？",
+    "text": "どちらが迷惑メール？\n\n\n\n\n当選のお知らせ!!!\nおめでとうございます!! 今すぐ下のリンクから受け取ってください!!!\n\n\n\n明日の打ち合わせ\n会議室が変わりました。 10時に3階の会議室へお願いします。\n\n\n\n\n\n\n\n\n\n質問\n\n\n\nどちらが迷惑メールか\n文面のどこを見て、そう判断したか"
+  },
+  {
+    "objectID": "threshold.html#分類classification",
+    "href": "threshold.html#分類classification",
+    "title": "閾値で分類する",
+    "section": "分類（Classification）",
+    "text": "分類（Classification）\n\n\n分類：データを、決まったグループのどれかに振り分けること\nクラス（class）：振り分け先のグループ\nクラスが2つなら2クラス分類（2-class classification）\n\n\n\n\n分けるもの\nクラス\n\n\n\n\nメール\n迷惑 ／ 普通\n\n\n検査の画像\n病気 ／ 病気ではない\n\n\n工場の部品\n不良品 ／ 合格品"
+  },
+  {
+    "objectID": "threshold.html#の個数を数える",
+    "href": "threshold.html#の個数を数える",
+    "title": "閾値で分類する",
+    "section": "「!」の個数を数える",
+    "text": "「!」の個数を数える\n\n\n特徴量（feature）：判断の手がかりになる測定値\n今回の特徴量：100文字あたりの「!」の個数\n\n長いメールほど「!」も増えるので、文字数でそろえる\n\n\n\n\n\nメール\n文字数\n「!」\n100文字あたり\n\n\n\n\n当選のお知らせ\n44\n8\n18.2\n\n\n長い事務連絡\n1,000\n2\n0.2\n\n\n\n\n個数を文字数で割って、100を掛けた値（長い事務連絡は説明用の例）"
+  },
+  {
+    "objectID": "threshold.html#peek-mail",
+    "href": "threshold.html#peek-mail",
+    "title": "閾値で分類する",
+    "section": "実際のメール100通",
+    "text": "実際のメール100通\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n結果\n\n\n\n迷惑メールのほうが「!」が多い傾向がある\n「!」がほとんどない迷惑メールも、「!」を使う普通のメールもある\n\n\n\n\n\n\n出典：Spambase（UCI Machine Learning Repository, CC BY 4.0）から無作為に100通"
+  },
+  {
+    "objectID": "threshold.html#peek-threshold",
+    "href": "threshold.html#peek-threshold",
+    "title": "閾値で分類する",
+    "section": "閾値（Threshold）",
+    "text": "閾値（Threshold）\n\n\n\n\n\n\n\n\n\n\n\n閾値：判定を切り替える境目の値\n上の図の判定：「!」が 0.5 個以上なら迷惑、0.5 個未満なら普通"
+  },
+  {
+    "objectID": "threshold.html#peek-four",
+    "href": "threshold.html#peek-four",
+    "title": "閾値で分類する",
+    "section": "判定の結果は4つのパターン",
+    "text": "判定の結果は4つのパターン\n\n\n\n\n実際\n判定\n名前\n\n\n\n\n\n迷惑\n迷惑\nTP\n正しく止めた\n\n\n普通\n迷惑\nFP\n普通のメールを止めてしまった\n\n\n迷惑\n普通\nFN\n迷惑メールを見逃した\n\n\n普通\n普通\nTN\n正しく通した"
+  },
+  {
+    "objectID": "threshold.html#tpfpfntn-の読み方",
+    "href": "threshold.html#tpfpfntn-の読み方",
+    "title": "閾値で分類する",
+    "section": "TP・FP・FN・TN の読み方",
+    "text": "TP・FP・FN・TN の読み方\n\n\n\n右の文字（P / N）：判定の結果\n\n見つけたいほうを Positive（陽性）とする\n\n左の文字（T / F）：その判定が当たったか"
+  },
+  {
+    "objectID": "threshold.html#peek-matrix",
+    "href": "threshold.html#peek-matrix",
+    "title": "閾値で分類する",
+    "section": "混同行列（Confusion Matrix）",
+    "text": "混同行列（Confusion Matrix）\n\n閾値 0.5 で100通を判定した結果\n\n\n\n\n実際は迷惑\n実際は普通\n\n\n\n\n迷惑と判定\nTP 13\nFP 3\n\n\n普通と判定\nFN 27\nTN 57\n\n\n\n\n混同行列：4つのパターンの数を並べた表\n\n\n\n\n\n\n\n\n質問\n\n\n間違いが多いのは FP と FN のどちらか。線をどちらに動かせば減るか"
+  },
+  {
+    "objectID": "threshold.html#ワークシート自分の線で100通を判定する",
+    "href": "threshold.html#ワークシート自分の線で100通を判定する",
+    "title": "閾値で分類する",
+    "section": "ワークシート：自分の線で100通を判定する",
+    "text": "ワークシート：自分の線で100通を判定する\n\nワークシート（A4・1枚）\n\nグラフを見て、閾値を1つ決定\n100通を判定して、TP・FP・FN・TN を集計\n4人の閾値と間違いの数を比較"
+  },
+  {
+    "objectID": "threshold.html#peek-move-line",
+    "href": "threshold.html#peek-move-line",
+    "title": "閾値で分類する",
+    "section": "線を動かすと、間違いの中身が変わる",
+    "text": "線を動かすと、間違いの中身が変わる\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n結果\n\n\n\n閾値を下げると FN が減り、FP が増える\n閾値を上げると FP が減り、FN が増える\n両方を 0 にする閾値はない"
+  },
+  {
+    "objectID": "threshold.html#間違いの数が同じ2つの線",
+    "href": "threshold.html#間違いの数が同じ2つの線",
+    "title": "閾値で分類する",
+    "section": "間違いの数が同じ2つの線",
+    "text": "間違いの数が同じ2つの線\n\n\n\n\n閾値\nFP（普通を止めた）\nFN（迷惑を見逃した）\n間違いの合計\n\n\n\n\n0.05\n17\n8\n25\n\n\n0.4\n4\n21\n25\n\n\n\n\n\n\n\n\n\n\n質問\n\n\n自分のメールに使うなら、どちらの線がよいか。その理由は何か"
+  },
+  {
+    "objectID": "threshold.html#まとめ",
+    "href": "threshold.html#まとめ",
+    "title": "閾値で分類する",
+    "section": "まとめ",
+    "text": "まとめ\n\n\n分類：データを決まったグループに振り分けること\n閾値：判定を切り替える境目の値\n判定の結果は TP・FP・FN・TN の4つ\n\n間違いは2種類（止めすぎの FP と、見逃しの FN）\n\n閾値を動かすと、片方の間違いが減って、もう片方が増える"
+  },
+  {
+    "objectID": "threshold.html#参考python-で数える",
+    "href": "threshold.html#参考python-で数える",
+    "title": "閾値で分類する",
+    "section": "（参考）Python で数える",
+    "text": "（参考）Python で数える\n\nsheet-mail.csv を作業フォルダ（Python を実行するフォルダ）に置く。\n\nimport pandas as pd    # pip install pandas\n\nmail = pd.read_csv(\"sheet-mail.csv\")    # exclaim：「!」の個数、spam：1 = 迷惑、0 = 普通\n\n\nthreshold = 0.5\njudged = mail[\"exclaim\"] &gt;= threshold    # 迷惑と判定したメールが True\nspam = mail[\"spam\"] == 1                 # 実際に迷惑メールなら True\n\nprint(\"TP\", (judged & spam).sum())\nprint(\"FP\", (judged & ~spam).sum())\nprint(\"FN\", (~judged & spam).sum())\nprint(\"TN\", (~judged & ~spam).sum())\n\nTP 13\nFP 3\nFN 27\nTN 57"
+  },
+  {
+    "objectID": "metrics.html#腫瘍の検査",
+    "href": "metrics.html#腫瘍の検査",
+    "title": "良い線とは何か",
+    "section": "腫瘍の検査",
+    "text": "腫瘍の検査\n\n\n腫瘍から細胞を取り、顕微鏡で核の大きさを測る\n悪性の腫瘍は、細胞の核が大きい傾向がある\n核の大きさから、悪性か良性かを判定したい\n\n\n\n\n\n\n\n\n\n\n\n出典：Breast Cancer Wisconsin (Diagnostic)（UCI Machine Learning Repository, CC BY 4.0）から無作為に100件"
+  },
+  {
+    "objectID": "metrics.html#peek-line15",
+    "href": "metrics.html#peek-line15",
+    "title": "良い線とは何か",
+    "section": "線を15に引いてみる",
+    "text": "線を15に引いてみる\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n実際は悪性\n実際は良性\n\n\n\n\n悪性と判定\nTP 24\nFP 5（誤報）\n\n\n良性と判定\nFN 8（見逃し）\nTN 63"
+  },
+  {
+    "objectID": "metrics.html#peek-accuracy",
+    "href": "metrics.html#peek-accuracy",
+    "title": "良い線とは何か",
+    "section": "正解率（Accuracy）",
+    "text": "正解率（Accuracy）\n\n正しく判定できた割合\n\\[\\text{Accuracy}=\\frac{TP+TN}{TP+FP+FN+TN}\\]\n線15では \\(\\dfrac{24+63}{100}=0.87\\)\n\n\n\n\n\n\n\n質問\n\n\nこの検査は、よくできた検査といえるか"
+  },
+  {
+    "objectID": "metrics.html#何もしない検査でも正解率は高くなる",
+    "href": "metrics.html#何もしない検査でも正解率は高くなる",
+    "title": "良い線とは何か",
+    "section": "何もしない検査でも、正解率は高くなる",
+    "text": "何もしない検査でも、正解率は高くなる\n\n100人のうち5人が病気のとき、全員を「病気ではない」と判定する検査\n\n\n\n\n実際は病気\n実際は病気ではない\n\n\n\n\n病気と判定\n0\n0\n\n\n病気ではないと判定\n5\n95\n\n\n\n\n正解率は 95%\n病気の人を1人も見つけていない\n\n\n片方のクラスが少ないと、正解率だけでは良し悪しが分からない"
+  },
+  {
+    "objectID": "metrics.html#peek-precision",
+    "href": "metrics.html#peek-precision",
+    "title": "良い線とは何か",
+    "section": "適合率（Precision）",
+    "text": "適合率（Precision）\n\n悪性と判定した中で、本当に悪性だった割合\n\\[\\text{Precision}=\\frac{TP}{TP+FP}\\]\n線15では \\(\\dfrac{24}{24+5}\\approx 0.83\\)\n\n誤報（FP）が多いほど下がる"
+  },
+  {
+    "objectID": "metrics.html#peek-recall",
+    "href": "metrics.html#peek-recall",
+    "title": "良い線とは何か",
+    "section": "再現率（Recall）",
+    "text": "再現率（Recall）\n\n本当に悪性の中で、悪性と判定できた割合\n\\[\\text{Recall}=\\frac{TP}{TP+FN}\\]\n線15では \\(\\dfrac{24}{24+8}= 0.75\\)\n\n見逃し（FN）が多いほど下がる"
+  },
+  {
+    "objectID": "metrics.html#分母のちがい",
+    "href": "metrics.html#分母のちがい",
+    "title": "良い線とは何か",
+    "section": "分母のちがい",
+    "text": "分母のちがい\n\n\n\n\n\n\n\n\n\n\n\n色を付けた2マスが分母、TP が分子"
+  },
+  {
+    "objectID": "metrics.html#peek-tradeoff",
+    "href": "metrics.html#peek-tradeoff",
+    "title": "良い線とは何か",
+    "section": "線を動かすと、2つの指標は逆に動く",
+    "text": "線を動かすと、2つの指標は逆に動く\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n結果\n\n\n\n線を右へ動かすと、誤報が減って見逃しが増える\n両方を高くするには、線を動かすのではなく、別の手がかりが必要になる"
+  },
+  {
+    "objectID": "metrics.html#peek-which",
+    "href": "metrics.html#peek-which",
+    "title": "良い線とは何か",
+    "section": "見逃しと誤報、困るのはどちらか",
+    "text": "見逃しと誤報、困るのはどちらか\n\n\n\n\n場面\n見逃し（FN）\n誤報（FP）\n\n\n\n\n病気の検査\n治療が遅れる\nもう一度検査を受ける\n\n\n迷惑メール\n迷惑メールを1通読む\n大事なメールに気付かない\n\n\n火災報知器\n逃げ遅れる\n確認に行く\n\n\n\n\nどちらの間違いが重いかは、場面によって変わる"
+  },
+  {
+    "objectID": "metrics.html#peek-cost",
+    "href": "metrics.html#peek-cost",
+    "title": "良い線とは何か",
+    "section": "間違いに重さをつける",
+    "text": "間違いに重さをつける\n\n見逃し1件を、誤報 \\(w\\) 件分の重さとみなして合計する\n\\[\\text{合計}=FN\\times w+FP\\]\n\n\n\n\nFN（見逃し）\nFP（誤報）\n合計（\\(w=10\\) のとき）\n\n\n\n\n線14\n3\n13\n3 × 10 ＋ 13 ＝ 43\n\n\n線15\n8\n5\n8 × 10 ＋ 5 ＝ 85\n\n\n\n\n\\(w=10\\) なら、合計の小さい線14のほうが良い"
+  },
+  {
+    "objectID": "metrics.html#ワークシート検査の線を決める",
+    "href": "metrics.html#ワークシート検査の線を決める",
+    "title": "良い線とは何か",
+    "section": "ワークシート：検査の線を決める",
+    "text": "ワークシート：検査の線を決める\n\nワークシート（A4・1枚）\n\n線12・14・16の Accuracy・Precision・Recall を計算\n重さ 1・10・100 について、合計がいちばん小さい線を選択\n自分で重さを決めて、線を選択（理由も）"
+  },
+  {
+    "objectID": "metrics.html#peek-best-line",
+    "href": "metrics.html#peek-best-line",
+    "title": "良い線とは何か",
+    "section": "重さを変えると、良い線が動く",
+    "text": "重さを変えると、良い線が動く\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n結果\n\n\n見逃しを重く見るほど、良い線は左へ動く（悪性と判定する範囲が広がる）"
+  },
+  {
+    "objectID": "metrics.html#まとめ",
+    "href": "metrics.html#まとめ",
+    "title": "良い線とは何か",
+    "section": "まとめ",
+    "text": "まとめ\n\n\nAccuracy：正しく判定できた割合\n\n片方のクラスが少ないときは当てにならない\n\nPrecision：陽性と判定した中で、本当に陽性だった割合（誤報に敏感）\nRecall：本当に陽性の中で、陽性と判定できた割合（見逃しに敏感）\n計算で決まるのは、重さを決めた後の良い線\n\nどちらの間違いを重く見るかは、人が決める"
+  },
+  {
+    "objectID": "metrics.html#参考python-で計算する",
+    "href": "metrics.html#参考python-で計算する",
+    "title": "良い線とは何か",
+    "section": "（参考）Python で計算する",
+    "text": "（参考）Python で計算する\n\nsheet-tumor.csv を作業フォルダ（Python を実行するフォルダ）に置く。\n\nimport pandas as pd    # pip install pandas\n\ntumor = pd.read_csv(\"sheet-tumor.csv\")    # radius：核の大きさ、malignant：1 = 悪性、0 = 良性\n\n\nweight = 10    # 見逃し1件は、誤報何件分か\nmalignant = tumor[\"malignant\"] == 1\n\nfor line in range(10, 19):\n    judged = tumor[\"radius\"] &gt;= line    # 悪性と判定したら True\n    TP = (judged & malignant).sum()\n    FP = (judged & ~malignant).sum()\n    FN = (~judged & malignant).sum()\n    precision, recall = TP / (TP + FP), TP / (TP + FN)\n    total = FN * weight + FP\n    print(f\"line {line}: precision {precision:.2f}  recall {recall:.2f}  total {total}\")\n\nline 10: precision 0.35  recall 1.00  total 60\nline 11: precision 0.36  recall 0.97  total 64\nline 12: precision 0.44  recall 0.97  total 49\nline 13: precision 0.54  recall 0.94  total 46\nline 14: precision 0.69  recall 0.91  total 43\nline 15: precision 0.83  recall 0.75  total 85\nline 16: precision 0.95  recall 0.66  total 111\nline 17: precision 0.95  recall 0.62  total 121\nline 18: precision 1.00  recall 0.41  total 190"
+  },
+  {
+    "objectID": "knn-scale.html#湿度と風速も足せばもっと当たる",
+    "href": "knn-scale.html#湿度と風速も足せばもっと当たる",
+    "title": "単位をそろえる",
+    "section": "湿度と風速も足せば、もっと当たる？",
+    "text": "湿度と風速も足せば、もっと当たる？\n\n\n気温・休日か・晴れかの3つで、予測のずれが小さくなった\n記録には、湿度と風速もある\n\n\n\n\n\n\n\n\n質問\n\n\n\n湿度と風速も足すと、予測のずれは小さくなるか\n休日のちがいを 10、天気のちがいを 5 とみなした。湿度のちがい 1% は、いくつとみなすか"
+  },
+  {
+    "objectID": "knn-scale.html#peek-raw",
+    "href": "knn-scale.html#peek-raw",
+    "title": "単位をそろえる",
+    "section": "数字の差をそのまま足すと、悪くなった",
+    "text": "数字の差をそのまま足すと、悪くなった\n\n休日を 1、平日を 0 のように数字にして、差をそのまま足した結果\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n質問\n\n\n手がかりを増やしたのに、なぜ悪くなったのか"
+  },
+  {
+    "objectID": "knn-scale.html#peek-hidden",
+    "href": "knn-scale.html#peek-hidden",
+    "title": "単位をそろえる",
+    "section": "湿度の差が、ほかの差を隠してしまう",
+    "text": "湿度の差が、ほかの差を隠してしまう\n\n\n\n\n\n気温\n湿度\n休日か\n差の合計\n\n\n\n\n予測したい日\n20 ℃\n60%\n平日（0）\n\n\n\n日 ア\n20 ℃\n62%\n休日（1）\n0 ＋ 2 ＋ 1 ＝ 3\n\n\n日 イ\n21 ℃\n70%\n平日（0）\n1 ＋ 10 ＋ 0 ＝ 11\n\n\n\n\n湿度は 0〜100 の数字なので、差が 10 や 20 になる\n休日の差は、いちばん大きくても 1\n\n貸出数には休日のほうがずっと効くのに、合計にはほとんど影響しない"
+  },
+  {
+    "objectID": "knn-scale.html#ワークシート差をそのまま足す",
+    "href": "knn-scale.html#ワークシート差をそのまま足す",
+    "title": "単位をそろえる",
+    "section": "ワークシート：差をそのまま足す",
+    "text": "ワークシート：差をそのまま足す\n\nワークシート（A4・1枚）の問1\n\n6日分の差を足して、似ている順に3位までを選択\n選ばれた日に、休日が混ざっていないかを確認"
+  },
+  {
+    "objectID": "knn-scale.html#peek-unit",
+    "href": "knn-scale.html#peek-unit",
+    "title": "単位をそろえる",
+    "section": "単位を変えただけで、似た日が変わる",
+    "text": "単位を変えただけで、似た日が変わる\n\n気温と湿度の2つで、予測したい日に近いほうを選ぶ\n\n\n\n\n気温（℃）\n湿度\n合計（℃で計算）\n気温（℉）\n合計（℉で計算）\n\n\n\n\n予測したい日\n20\n60%\n\n68\n\n\n\n日 ア\n25\n60%\n5 ＋ 0 ＝ 5\n77\n9 ＋ 0 ＝ 9\n\n\n日 イ\n20\n67%\n0 ＋ 7 ＝ 7\n68\n0 ＋ 7 ＝ 7\n\n\n\n\n単位の決め方で答えが変わるのはおかしい。単位によらない「差の大きさ」が要る"
+  },
+  {
+    "objectID": "knn-scale.html#peek-std",
+    "href": "knn-scale.html#peek-std",
+    "title": "単位をそろえる",
+    "section": "標準偏差（Standard Deviation）",
+    "text": "標準偏差（Standard Deviation）\n\n\n標準偏差：平均からのばらつきの大きさ\n\n\n\n\n\n\n\n\n\n\n\n731日分　黒い線：平均　色をぬった所：平均 ± 標準偏差"
+  },
+  {
+    "objectID": "knn-scale.html#peek-scale",
+    "href": "knn-scale.html#peek-scale",
+    "title": "単位をそろえる",
+    "section": "差を標準偏差で割る",
+    "text": "差を標準偏差で割る\n\n\n気温の差 9 ℃ は、ふだんのばらつき1つ分\n湿度の差 14% も、ふだんのばらつき1つ分\n\n\n\n\n\n差\n標準偏差\n差 ÷ 標準偏差\n\n\n\n\n気温\n9 ℃\n約 9 ℃\n1\n\n\n湿度\n14%\n約 14%\n1\n\n\n休日か\n1\n約 0.5\n2\n\n\n\n\n℃ や % の単位が消えて、同じ物差しで足せる"
+  },
+  {
+    "objectID": "knn-scale.html#peek-standardize",
+    "href": "knn-scale.html#peek-standardize",
+    "title": "単位をそろえる",
+    "section": "標準化（Standardization）",
+    "text": "標準化（Standardization）\n\n\\[\\text{標準化した値}=\\frac{\\text{値}-\\text{平均}}{\\text{標準偏差}}\\]\n\n先にすべての値を標準化しておけば、差をそのまま足してよい\n平均が 0、標準偏差が 1 にそろう\n偏差値も同じ仕組み（平均を 50、標準偏差を 10 にそろえた点数）"
+  },
+  {
+    "objectID": "knn-scale.html#ワークシート割ってから足す",
+    "href": "knn-scale.html#ワークシート割ってから足す",
+    "title": "単位をそろえる",
+    "section": "ワークシート：割ってから足す",
+    "text": "ワークシート：割ってから足す\n\nワークシート（A4・1枚）の問2・問3\n\n差を標準偏差で割って、3位までを選び直し\n選ばれた日と予測が、どう変わったかを比較"
+  },
+  {
+    "objectID": "knn-scale.html#peek-after",
+    "href": "knn-scale.html#peek-after",
+    "title": "単位をそろえる",
+    "section": "標準化すると、足した特徴量が生きる",
+    "text": "標準化すると、足した特徴量が生きる\n\n\n\n\n\n\n\n\n\n\n\n3つ：気温・休日か・晴れか　5つ：さらに湿度と風速\n\n\n\n\n\n\n\n\n結果\n\n\n\n標準化すれば、特徴量を増やしても悪くならない\n湿度と風速を足した効果は小さい"
+  },
+  {
+    "objectID": "knn-scale.html#peek-random",
+    "href": "knn-scale.html#peek-random",
+    "title": "単位をそろえる",
+    "section": "関係のない特徴量を足すと、また悪くなる",
+    "text": "関係のない特徴量を足すと、また悪くなる\n\n貸出数と関係のない、でたらめな数字の列を足した結果（すべて標準化）\n\n\n\n\n\n\n\n\n\n\nk-NN は、どの特徴量も同じ重さで「ちがい」に足す\n\n役に立たない特徴量のちがいで、似ていない日が選ばれる\n\n\n\n特徴量は、多いほど良いわけではない"
+  },
+  {
+    "objectID": "knn-scale.html#決定木は単位の影響を受けない",
+    "href": "knn-scale.html#決定木は単位の影響を受けない",
+    "title": "単位をそろえる",
+    "section": "決定木は、単位の影響を受けない",
+    "text": "決定木は、単位の影響を受けない\n\n\n決定木の質問は、1つの特徴量だけを見る\n\n「気温は 20 ℃ 以上か」と「気温は 68 ℉ 以上か」は、同じ分け方\n\n質問を選ぶときに、良い特徴量だけを使う\n\n\n\n\n\n\n\n\n\n\nk-NN\n決定木\n\n\n\n\n単位をそろえる\n必要\n不要\n\n\n特徴量の選び方\nすべてを同じ重さで足す\n分ける効果が大きいものを選ぶ"
+  },
+  {
+    "objectID": "knn-scale.html#まとめ",
+    "href": "knn-scale.html#まとめ",
+    "title": "単位をそろえる",
+    "section": "まとめ",
+    "text": "まとめ\n\n\n単位の違う差をそのまま足すと、数字の大きい特徴量だけで決まってしまう\n標準化：平均を 0、標準偏差を 1 にそろえること\n関係のない特徴量を足すと、k-NN の予測は悪くなる"
+  },
+  {
+    "objectID": "knn-scale.html#参考python-で標準化する",
+    "href": "knn-scale.html#参考python-で標準化する",
+    "title": "単位をそろえる",
+    "section": "（参考）Python で標準化する",
+    "text": "（参考）Python で標準化する\n\nbike.csv を作業フォルダ（Python を実行するフォルダ）に置く。\n\nimport pandas as pd    # pip install pandas\n\nbike = pd.read_csv(\"bike.csv\")\n\n\nfrom sklearn.model_selection import KFold, cross_val_score    # pip install scikit-learn\nfrom sklearn.neighbors import KNeighborsRegressor\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.preprocessing import StandardScaler\n\nX = bike[[\"temp\", \"dayoff\", \"clear\", \"humidity\", \"wind\"]]\ny = bike[\"rides\"]\nknn = KNeighborsRegressor(n_neighbors=5, metric=\"manhattan\")    # 差の絶対値を足す\nfolds = KFold(5, shuffle=True, random_state=0)                  # 5つに分け、1つずつ採点に使う\n\nfor name, model in [(\"raw\", knn), (\"standardized\", make_pipeline(StandardScaler(), knn))]:\n    score = cross_val_score(model, X, y, cv=folds, scoring=\"neg_mean_absolute_error\")\n    print(f\"{name}: MAE {-score.mean():.0f}\")\n\nraw: MAE 356\nstandardized: MAE 249"
+  },
+  {
+    "objectID": "handouts.html#handouts",
+    "href": "handouts.html#handouts",
+    "title": "Data Science Lectures",
+    "section": "Handouts",
+    "text": "Handouts\n\n← Lectures\n\nワークシートは A4・白黒で印刷する。番号は講義一覧と対応。\n\n\n\n\n\nワークシート A4\n\n\n\n迷惑メールを「!」の多さで見分ける（1枚）\n検査の線をどこに引くか（1枚）\n線1本でペンギンを分ける（1枚）\n質問を重ねて、生存者を見分ける（2枚）\n2024年の天気で作り、2025年の天気で試す（2枚）\n似た日を探して、貸出数を予測する（2枚）\n単位をそろえて「似た日」を選び直す（1枚）\n\n\n\n\n\nスライド\n\n\n\n閾値で分類する\n良い線とは何か\nいちばん良い線を探す\n決定木\n過学習\n似た日を探して予測する\n単位をそろえる"
+  },
+  {
+    "objectID": "decision-tree.html#タイタニック号の乗客名簿",
+    "href": "decision-tree.html#タイタニック号の乗客名簿",
+    "title": "決定木",
+    "section": "タイタニック号の乗客名簿",
+    "text": "タイタニック号の乗客名簿\n\n\n1912年、北大西洋で沈没した客船\n名簿には、乗客の性別、客室の等級（1等〜3等）、年齢が残っている\n\n\n\n\n番号\n性別\n等級\n年齢\n結果\n\n\n\n\n1\n男\n2等\n31歳\n死亡\n\n\n2\n女\n3等\n26歳\n生存\n\n\n3\n男\n3等\n42歳\n死亡\n\n\n4\n男\n1等\n56歳\n死亡\n\n\n5\n男\n3等\n33歳\n死亡\n\n\n\n\n\n\n\n\n\n\n質問\n\n\nこの3つの特徴量から、生存したかどうかを見分けられるか\n\n\n\n\n\n出典：seaborn-data の titanic.csv から、年齢の記録がある乗客を無作為に100人"
+  },
+  {
+    "objectID": "decision-tree.html#はいかいいえで答える質問で分ける",
+    "href": "decision-tree.html#はいかいいえで答える質問で分ける",
+    "title": "決定木",
+    "section": "「はい」か「いいえ」で答える質問で分ける",
+    "text": "「はい」か「いいえ」で答える質問で分ける\n\n\n線を引くことは、質問をすることと同じ\n\n「くちばしの長さは 42 mm 未満か」\n\n質問の形にすれば、性別のように数字でない特徴量も使える\n3つ以上の特徴量も使える（散布図を描く必要がない）"
+  },
+  {
+    "objectID": "decision-tree.html#peek-first",
+    "href": "decision-tree.html#peek-first",
+    "title": "決定木",
+    "section": "最初の質問：「女性か」",
+    "text": "最初の質問：「女性か」\n\n\n\n\n\n\n\n\n\n\n\n分かれた先では、人数の多いほうを答えにする"
+  },
+  {
+    "objectID": "decision-tree.html#peek-tree",
+    "href": "decision-tree.html#peek-tree",
+    "title": "決定木",
+    "section": "決定木（Decision Tree）",
+    "text": "決定木（Decision Tree）\n\n\n決定木：質問を重ねて答えにたどり着く分類の方法\n深さ（depth）：答えまでに通る質問の数\n\n良い木を作る手順\n\n質問の候補をすべて試し、ジニ不純度の加重平均がいちばん小さいものを選ぶ\n分かれた先のグループそれぞれで、1をくり返す\n決めた深さになるか、グループが1種類だけになったら止める"
+  },
+  {
+    "objectID": "decision-tree.html#ワークシート最初の質問を選ぶ",
+    "href": "decision-tree.html#ワークシート最初の質問を選ぶ",
+    "title": "決定木",
+    "section": "ワークシート：最初の質問を選ぶ",
+    "text": "ワークシート：最初の質問を選ぶ\n\nワークシート（A4・2枚）の問1\n\n4つの質問を4人で分担し、加重平均を計算\n\n女性か\n1等か\n1等か2等か\n16歳未満か"
+  },
+  {
+    "objectID": "decision-tree.html#peek-root",
+    "href": "decision-tree.html#peek-root",
+    "title": "決定木",
+    "section": "いちばん良い最初の質問",
+    "text": "いちばん良い最初の質問\n\n\n\n\n質問\nはい（生存・死亡）\nいいえ（生存・死亡）\n加重平均\n\n\n\n\n女性か\n17・13\n14・56\n0.37\n\n\n1等か\n11・10\n20・59\n0.40\n\n\n1等か2等か\n18・22\n13・47\n0.40\n\n\n16歳未満か\n6・7\n25・62\n0.42\n\n\n\n\n\n\n\n\n\n\n結果\n\n\n\n選ばれるのは「女性か」\n救命ボートには、女性と子どもを先に乗せる方針がとられた"
+  },
+  {
+    "objectID": "decision-tree.html#ワークシート2段目の質問を選ぶ",
+    "href": "decision-tree.html#ワークシート2段目の質問を選ぶ",
+    "title": "決定木",
+    "section": "ワークシート：2段目の質問を選ぶ",
+    "text": "ワークシート：2段目の質問を選ぶ\n\nワークシート（A4・2枚）の問2〜問4\n\n女性のグループと男性のグループで、それぞれ次の質問を選択\n木を完成させて、当てた人数を計算"
+  },
+  {
+    "objectID": "decision-tree.html#peek-second",
+    "href": "decision-tree.html#peek-second",
+    "title": "決定木",
+    "section": "2段目の質問",
+    "text": "2段目の質問\n\n\n\n女性のグループ\n\n\n\n質問\nはい（生存・死亡）\nいいえ（生存・死亡）\n加重平均\n\n\n\n\n1等か\n5・1\n12・12\n0.46\n\n\n1等か2等か\n11・1\n6・12\n0.33\n\n\n16歳未満か\n4・5\n13・8\n0.48\n\n\n\n\n男性のグループ\n\n\n\n質問\nはい（生存・死亡）\nいいえ（生存・死亡）\n加重平均\n\n\n\n\n1等か\n6・9\n8・47\n0.30\n\n\n1等か2等か\n7・21\n7・35\n0.32\n\n\n16歳未満か\n2・2\n12・54\n0.31\n\n\n\n\n\n\n\n\n\n\n\n結果\n\n\nグループによって、選ばれる質問が違う"
+  },
+  {
+    "objectID": "decision-tree.html#peek-depth2",
+    "href": "decision-tree.html#peek-depth2",
+    "title": "決定木",
+    "section": "深さ2の木",
+    "text": "深さ2の木"
+  },
+  {
+    "objectID": "decision-tree.html#木は文章として読める",
+    "href": "decision-tree.html#木は文章として読める",
+    "title": "決定木",
+    "section": "木は、文章として読める",
+    "text": "木は、文章として読める\n\n\n女性で、1等か2等なら、生存\n女性で、3等なら、死亡\n男性なら、どの等級でも死亡\n\n\n\n\n\n\n\n\nチェックポイント\n\n\n\n男性のグループは、2段目の質問で分けても答えが変わらない\n\n質問の後も、両側とも死亡のほうが多い\n\nなぜその答えになったかを、質問をたどって説明できる"
+  },
+  {
+    "objectID": "decision-tree.html#採点する",
+    "href": "decision-tree.html#採点する",
+    "title": "決定木",
+    "section": "採点する",
+    "text": "採点する\n\n\n\n\n判定の方法\n正しく当てた人数（100人中）\n\n\n\n\n全員「死亡」と答える\n69\n\n\n深さ1の木\n73\n\n\n深さ2の木\n79\n\n\n\n\n\n\n\n\n\n\n質問\n\n\n質問をもっと増やすと、当てた人数はどうなるか"
+  },
+  {
+    "objectID": "decision-tree.html#peek-deeper",
+    "href": "decision-tree.html#peek-deeper",
+    "title": "決定木",
+    "section": "質問を増やすほど、当てた人数は増える",
+    "text": "質問を増やすほど、当てた人数は増える\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n質問\n\n\nこの100人をほとんど当てられる深い木は、この100人に入っていない乗客も同じくらい当てられるか"
+  },
+  {
+    "objectID": "decision-tree.html#まとめ",
+    "href": "decision-tree.html#まとめ",
+    "title": "決定木",
+    "section": "まとめ",
+    "text": "まとめ\n\n\n決定木：「はい」か「いいえ」で答える質問を重ねて分類する\n質問は、ジニ不純度の加重平均がいちばん小さいものを選ぶ\n数字でない特徴量も、3つ以上の特徴量も使える\n答えの理由を、質問の順にたどって説明できる"
+  },
+  {
+    "objectID": "decision-tree.html#参考python-で木を作る",
+    "href": "decision-tree.html#参考python-で木を作る",
+    "title": "決定木",
+    "section": "（参考）Python で木を作る",
+    "text": "（参考）Python で木を作る\n\nsheet-titanic.csv を作業フォルダ（Python を実行するフォルダ）に置く。\n\nimport pandas as pd    # pip install pandas\n\npeople = pd.read_csv(\"sheet-titanic.csv\")\n\n\nfrom sklearn.tree import DecisionTreeClassifier, export_text    # pip install scikit-learn\n\nX = pd.DataFrame({\n    \"female\": people[\"sex\"] == \"female\",\n    \"class\": people[\"pclass\"],\n    \"age\": people[\"age\"],\n})\ny = people[\"survived\"]    # 1 = 生存、0 = 死亡\n\ntree = DecisionTreeClassifier(max_depth=2, random_state=0).fit(X, y)\nprint(export_text(tree, feature_names=list(X.columns)))\nprint(\"correct:\", (tree.predict(X) == y).sum(), \"/\", len(y))\n\n|--- female &lt;= 0.50\n|   |--- class &lt;= 1.50\n|   |   |--- class: 0\n|   |--- class &gt;  1.50\n|   |   |--- class: 0\n|--- female &gt;  0.50\n|   |--- class &lt;= 2.50\n|   |   |--- class: 1\n|   |--- class &gt;  2.50\n|   |   |--- class: 0\n\ncorrect: 79 / 100"
+  },
+  {
+    "objectID": "gini.html#種類のペンギン",
+    "href": "gini.html#種類のペンギン",
+    "title": "いちばん良い線を探す",
+    "section": "2種類のペンギン",
+    "text": "2種類のペンギン\n\n\n南極にすむアデリーペンギン（Adelie）とヒゲペンギン（Chinstrap）\nくちばしの長さ（bill length）と高さ（付け根の厚み、bill depth）を測った100羽\n\n\n\n\n\n\n\n\n\n\n\n出典：Palmer Penguins（Horst, Hill, Gorman, CC0）から無作為に各50羽"
+  },
+  {
+    "objectID": "gini.html#peek-two-lines",
+    "href": "gini.html#peek-two-lines",
+    "title": "いちばん良い線を探す",
+    "section": "特徴量が2つなら、線の引き方が2通りある",
+    "text": "特徴量が2つなら、線の引き方が2通りある\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n質問\n\n\n\nどちらの線のほうが、うまく分けているか\n「うまく分けている」とは、どうなっていることか"
+  },
+  {
+    "objectID": "gini.html#うまく分けた線の両側は混ざっていない",
+    "href": "gini.html#うまく分けた線の両側は混ざっていない",
+    "title": "いちばん良い線を探す",
+    "section": "うまく分けた線の両側は、混ざっていない",
+    "text": "うまく分けた線の両側は、混ざっていない\n\n\n\n\n線\n片側（アデリー・ヒゲ）\n反対側（アデリー・ヒゲ）\n\n\n\n\n縦線 42 mm\n左 39・1\n右 11・49\n\n\n横線 18.5 mm\n上 22・25\n下 28・25\n\n\n\n\n縦線：左はほとんどアデリーで、右はほとんどヒゲ\n横線：上も下も、2種類が半分ずつくらい混ざったまま\n\n\n「混ざり具合」を数にできれば、線の良し悪しを比べられる"
+  },
+  {
+    "objectID": "gini.html#peek-gini",
+    "href": "gini.html#peek-gini",
+    "title": "いちばん良い線を探す",
+    "section": "ジニ不純度（Gini Impurity）",
+    "text": "ジニ不純度（Gini Impurity）\n\n混ざり具合を表す数\n\\[\\text{Gini}=1-(p_1^2+p_2^2)\\]\n\n\\(p_1,\\ p_2\\)：それぞれの種類の割合\n\n\n\n\n10羽の内訳\n計算\nジニ不純度\n\n\n\n\n10羽・0羽\n\\(1-(1^2+0^2)\\)\n0\n\n\n8羽・2羽\n\\(1-(0.8^2+0.2^2)\\)\n0.32\n\n\n5羽・5羽\n\\(1-(0.5^2+0.5^2)\\)\n0.5"
+  },
+  {
+    "objectID": "gini.html#なら混ざりなし0.5-なら半々",
+    "href": "gini.html#なら混ざりなし0.5-なら半々",
+    "title": "いちばん良い線を探す",
+    "section": "0 なら混ざりなし、0.5 なら半々",
+    "text": "0 なら混ざりなし、0.5 なら半々"
+  },
+  {
+    "objectID": "gini.html#peek-weighted",
+    "href": "gini.html#peek-weighted",
+    "title": "いちばん良い線を探す",
+    "section": "両側のジニ不純度を1つにまとめる",
+    "text": "両側のジニ不純度を1つにまとめる\n\n縦線 42 mm の場合\n\n\n\n\nアデリー\nヒゲ\n羽数\nジニ不純度\n\n\n\n\n左\n39\n1\n40\n0.05\n\n\n右\n11\n49\n60\n0.30\n\n\n\n\\[\\text{加重平均}=\\frac{40\\times 0.05+60\\times 0.30}{100}\\approx 0.20\\]\n\n加重平均（weighted average）：羽数の多い側を重く数える平均\n小さいほど、うまく分けている"
+  },
+  {
+    "objectID": "gini.html#ワークシート線1本でペンギンを分ける",
+    "href": "gini.html#ワークシート線1本でペンギンを分ける",
+    "title": "いちばん良い線を探す",
+    "section": "ワークシート：線1本でペンギンを分ける",
+    "text": "ワークシート：線1本でペンギンを分ける\n\nワークシート（A4・1枚）\n\n縦線を1本引き、加重平均を計算\n横線を1本引き、加重平均を計算\nグループで、いちばん小さい加重平均を出した線を選択"
+  },
+  {
+    "objectID": "gini.html#peek-search",
+    "href": "gini.html#peek-search",
+    "title": "いちばん良い線を探す",
+    "section": "線の位置をすべて試す",
+    "text": "線の位置をすべて試す\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n結果\n\n\n\n縦線には、加重平均がはっきり小さくなる位置がある\n横線は、どこに引いてもほとんど下がらない\n\nくちばしの高さの線だけでは、この2種類を見分けられない"
+  },
+  {
+    "objectID": "gini.html#いちばん良い線",
+    "href": "gini.html#いちばん良い線",
+    "title": "いちばん良い線を探す",
+    "section": "いちばん良い線",
+    "text": "いちばん良い線\n\n\n\n\n\n\n\n\n\n\n\nすべての特徴量の、すべての位置を試して、加重平均がいちばん小さい線を選ぶ"
+  },
+  {
+    "objectID": "gini.html#まとめ",
+    "href": "gini.html#まとめ",
+    "title": "いちばん良い線を探す",
+    "section": "まとめ",
+    "text": "まとめ\n\n\nジニ不純度：混ざり具合を表す数（0 は混ざりなし、0.5 は半々）\n線の良し悪しは、両側のジニ不純度の加重平均で比べる\nすべての線を試せば、いちばん良い線が決まる\n\nどの特徴量が役に立つかも、同じ計算で分かる"
+  },
+  {
+    "objectID": "gini.html#参考python-で探す",
+    "href": "gini.html#参考python-で探す",
+    "title": "いちばん良い線を探す",
+    "section": "（参考）Python で探す",
+    "text": "（参考）Python で探す\n\nsheet-penguin.csv を作業フォルダ（Python を実行するフォルダ）に置く。\n\nimport pandas as pd    # pip install pandas\n\npenguin = pd.read_csv(\"sheet-penguin.csv\")\n\n\nadelie = penguin[\"species\"] == \"Adelie\"\n\ndef gini(group):\n    \"\"\"group：アデリーなら True の並び\"\"\"\n    p = group.mean()                      # アデリーの割合\n    return 1 - (p**2 + (1 - p)**2)\n\nfor feature in [\"length\", \"depth\"]:\n    results = []\n    for line in sorted(penguin[feature].unique())[1:]:  # 最小値では片側が空になる\n        left = penguin[feature] &lt; line\n        total = left.sum() * gini(adelie[left]) + (~left).sum() * gini(adelie[~left])\n        results.append((total / len(penguin), line))        # 加重平均と、線の位置\n    average, line = min(results)                        # 加重平均がいちばん小さい線\n    print(f\"{feature}: line {line} mm, weighted Gini {average:.3f}\")\n\nlength: line 45.4 mm, weighted Gini 0.110\ndepth: line 18.7 mm, weighted Gini 0.478"
+  },
+  {
+    "objectID": "index.html#データサイエンス",
+    "href": "index.html#データサイエンス",
+    "title": "Data Science Lectures",
+    "section": "データサイエンス",
+    "text": "データサイエンス\n\nPDF\n\n\n\n\n\n\n\n\n\n\n線を引いて分ける\n\n\n\n閾値で分類する（迷惑メール）\n良い線とは何か（腫瘍の検査）\n\n\n\n\n\n決定木\n\n\n\nいちばん良い線を探す（ペンギン）\n決定木（タイタニック号）\n過学習（東京の雨）\n\n\n\n\n\n数値を予測する\n\n\n\n似た日を探して予測する（レンタル自転車）\n単位をそろえる（レンタル自転車）"
+  },
+  {
+    "objectID": "knn.html#明日自転車を何台用意する",
+    "href": "knn.html#明日自転車を何台用意する",
+    "title": "似た日を探して予測する",
+    "section": "明日、自転車を何台用意する？",
+    "text": "明日、自転車を何台用意する？\n\n\n街のレンタル自転車で、会員ではない人に1日に貸し出した台数\n731日分の記録（ワシントン D.C.、2011〜2012年）\n\n\n\n\n\n\n\n\n\n\n\n出典：Bike Sharing Dataset（Fanaee-T, Gama, UCI Machine Learning Repository, CC BY 4.0）"
+  },
+  {
+    "objectID": "knn.html#peek-regression",
+    "href": "knn.html#peek-regression",
+    "title": "似た日を探して予測する",
+    "section": "回帰（Regression）",
+    "text": "回帰（Regression）\n\n\n回帰：数値を予測すること\n\n\n\n\n\n分類\n回帰\n\n\n\n\n答え\nグループ\n数値\n\n\n例\n雨が降ったか\n何台借りられるか\n\n\n間違いの測り方\n当たりか、はずれか\nどれだけずれたか"
+  },
+  {
+    "objectID": "knn.html#予想する手がかり",
+    "href": "knn.html#予想する手がかり",
+    "title": "似た日を探して予測する",
+    "section": "予想する手がかり",
+    "text": "予想する手がかり\n\n\n\n\n\n\n\n\n質問\n\n\n\n明日の貸出数を予想するために、何を知りたいか\nその中で、いちばん効きそうなものはどれか"
+  },
+  {
+    "objectID": "knn.html#peek-temp",
+    "href": "knn.html#peek-temp",
+    "title": "似た日を探して予測する",
+    "section": "気温が高い日ほど、貸出が多い",
+    "text": "気温が高い日ほど、貸出が多い\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n結果\n\n\n\n暑い日ほど多い傾向がある\n同じ気温でも、日によって台数が大きく違う"
+  },
+  {
+    "objectID": "knn.html#peek-nearest",
+    "href": "knn.html#peek-nearest",
+    "title": "似た日を探して予測する",
+    "section": "似た日の平均で予測する",
+    "text": "似た日の平均で予測する\n\n気温 10.6 ℃ の日を、記録にある100日から予測する"
+  },
+  {
+    "objectID": "knn.html#peek-knn",
+    "href": "knn.html#peek-knn",
+    "title": "似た日を探して予測する",
+    "section": "k 近傍法（k-Nearest Neighbors）",
+    "text": "k 近傍法（k-Nearest Neighbors）\n\n\n予測したい日と、記録にあるすべての日との「ちがい」を計算する\nちがいの小さい順に \\(k\\) 個を選ぶ\n選んだ \\(k\\) 個の値を平均して、予測とする\n\n\nk-NN と略す\n分類に使うときは、平均の代わりに多数決をとる"
+  },
+  {
+    "objectID": "knn.html#peek-mae",
+    "href": "knn.html#peek-mae",
+    "title": "似た日を探して予測する",
+    "section": "予測の良し悪しを、ずれの平均で測る",
+    "text": "予測の良し悪しを、ずれの平均で測る\n\n\n誤差：予測と実際の差（マイナスはつけない）\n平均絶対誤差（Mean Absolute Error, MAE）：誤差の平均\n\n\n\n\n\n予測\n実際\n誤差\n\n\n\n\n1日目\n300\n250\n50\n\n\n2日目\n800\n950\n150\n\n\n\n\nMAE\n100\n\n\n\n\n説明用の例"
+  },
+  {
+    "objectID": "knn.html#peek-dayoff",
+    "href": "knn.html#peek-dayoff",
+    "title": "似た日を探して予測する",
+    "section": "同じ気温でも、休日は貸出が多い",
+    "text": "同じ気温でも、休日は貸出が多い\n\n\n\n\n\n\n\n\n\n\n\n気温だけで選ぶと、平日の予測に休日が混ざる"
+  },
+  {
+    "objectID": "knn.html#peek-distance",
+    "href": "knn.html#peek-distance",
+    "title": "似た日を探して予測する",
+    "section": "特徴量を足して「ちがい」を計算する",
+    "text": "特徴量を足して「ちがい」を計算する\n\nちがい ＝ 気温の差 ＋（休日か平日かがちがえば 10）＋（晴れかどうかがちがえば 5）\n\n\n\n\n気温\n休日か\n天気\n予測したい日とのちがい\n\n\n\n\n予測したい日\n20 ℃\n平日\n晴れ\n\n\n\n日 ア\n21 ℃\n休日\n晴れ\n1 ＋ 10 ＋ 0 ＝ 11\n\n\n日 イ\n24 ℃\n平日\n晴れ\n4 ＋ 0 ＋ 0 ＝ 4\n\n\n日 ウ\n20 ℃\n平日\n雨\n0 ＋ 0 ＋ 5 ＝ 5\n\n\n\n\n「休日のちがいは、気温 10 ℃分のちがい」とみなしている\n特徴量が3つあると散布図には描けないが、足し算はできる"
+  },
+  {
+    "objectID": "knn.html#ワークシート似た日を探して予測する",
+    "href": "knn.html#ワークシート似た日を探して予測する",
+    "title": "似た日を探して予測する",
+    "section": "ワークシート：似た日を探して予測する",
+    "text": "ワークシート：似た日を探して予測する\n\nワークシート（A4・2枚）\n\n気温だけで似た5日を選び、平均を計算\n休日と天気も使って似た5日を選び、平均を計算\n実際の貸出数との誤差を、4日分まとめて比較"
+  },
+  {
+    "objectID": "knn.html#peek-answers",
+    "href": "knn.html#peek-answers",
+    "title": "似た日を探して予測する",
+    "section": "4日分の答え",
+    "text": "4日分の答え\n\n\n\n\n\n日付\n気温だけの予測\n休日と天気も使う予測\n実際\n\n\n\n\nA\n2012/11/28\n317\n200\n198\n\n\nB\n2012/10/29\n1055\n244\n2\n\n\nC\n2012/06/08\n1118\n989\n1488\n\n\nD\n2011/11/07\n528\n639\n373\n\n\n\nMAE\n424\n252\n\n\n\n\n\n\n\n\n\n\n\n質問\n\n\nBの日は、どちらの予測も大きくはずれている。この日に何があったのか"
+  },
+  {
+    "objectID": "knn.html#peek-sandy",
+    "href": "knn.html#peek-sandy",
+    "title": "似た日を探して予測する",
+    "section": "データにないことは予測できない",
+    "text": "データにないことは予測できない\n\n\nBの日（2012年10月29日）は、大型のハリケーン「サンディ」が東海岸に上陸した日\n使った特徴量は、気温・休日か・晴れかの3つ\n\n「ハリケーンが来る」ことは、どの特徴量にも入っていない\n似た日を探しても、同じような日は記録にない\n\n\n\n予測できるのは、特徴量に表れていて、過去に似た例があることだけ"
+  },
+  {
+    "objectID": "knn.html#peek-errors",
+    "href": "knn.html#peek-errors",
+    "title": "似た日を探して予測する",
+    "section": "特徴量を足すと、ずれが小さくなる",
+    "text": "特徴量を足すと、ずれが小さくなる\n\n731日すべてで試した結果\n\n\n\n\n\n\n\n\n\n\n予測する日の記録は使わず、残りの日から似た5日を選んだ"
+  },
+  {
+    "objectID": "knn.html#peek-k",
+    "href": "knn.html#peek-k",
+    "title": "似た日を探して予測する",
+    "section": "\\(k\\) の選び方",
+    "text": "\\(k\\) の選び方\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n結果\n\n\n\n\\(k\\) が小さすぎると、たまたま似ていた1日に振り回される（過学習）\n\\(k\\) が大きすぎると、似ていない日まで平均に入る"
+  },
+  {
+    "objectID": "knn.html#まとめ",
+    "href": "knn.html#まとめ",
+    "title": "似た日を探して予測する",
+    "section": "まとめ",
+    "text": "まとめ\n\n\n回帰：数値を予測すること\nk-NN：似ている \\(k\\) 個を探し、その平均を予測とする\nMAE：予測と実際のずれの平均\n効く特徴量を足すと、ずれが小さくなる\n特徴量に表れないことは予測できない"
+  },
+  {
+    "objectID": "knn.html#参考python-で予測する",
+    "href": "knn.html#参考python-で予測する",
+    "title": "似た日を探して予測する",
+    "section": "（参考）Python で予測する",
+    "text": "（参考）Python で予測する\n\nsheet-bike.csv を作業フォルダ（Python を実行するフォルダ）に置く。\n\nimport pandas as pd    # pip install pandas\n\nsheet = pd.read_csv(\"sheet-bike.csv\")\n\n\ndays = sheet[:100]      # 記録にある100日\nasked = sheet[100:]     # 予測する4日（A〜D）\n\nfor _, day in asked.iterrows():\n    difference = ((days[\"temp\"] - day[\"temp\"]).abs()\n                  + 10 * (days[\"dayoff\"] != day[\"dayoff\"])\n                  + 5 * (days[\"clear\"] != day[\"clear\"])).round(1)\n    closest = difference.sort_values(kind=\"stable\").index[:5]    # ちがいの小さい5日\n    predicted = days.loc[closest, \"rides\"].mean()\n    print(f\"{day['no']}: predicted {predicted:.0f}, actual {day['rides']}\")\n\nA: predicted 200, actual 198\nB: predicted 244, actual 2\nC: predicted 989, actual 1488\nD: predicted 639, actual 373"
+  },
+  {
+    "objectID": "overfitting.html#peek-rain",
+    "href": "overfitting.html#peek-rain",
+    "title": "過学習",
+    "section": "雨が降った日を見分ける",
+    "text": "雨が降った日を見分ける\n\n\n東京の1日ごとの湿度と気圧から、その日に雨が降ったかを見分ける\n2024年の366日\n\n\n\n\n\n\n\n\n\n\n\n雨：1日の降水量が 1 mm 以上　出典：気象庁「過去の気象データ検索」を加工して作成"
+  },
+  {
+    "objectID": "overfitting.html#peek-depths",
+    "href": "overfitting.html#peek-depths",
+    "title": "過学習",
+    "section": "木を深くすると、細かく分けられる",
+    "text": "木を深くすると、細かく分けられる\n\n\n\n\n\n\n\n\n\n\n\n赤くぬった所：木が「雨」と答える範囲\n\n\n\n\n\n\n\n\n質問\n\n\n来年の天気を見分けるなら、どの木を使うか"
+  },
+  {
+    "objectID": "overfitting.html#ワークシート2024年で作り2025年で試す",
+    "href": "overfitting.html#ワークシート2024年で作り2025年で試す",
+    "title": "過学習",
+    "section": "ワークシート：2024年で作り、2025年で試す",
+    "text": "ワークシート：2024年で作り、2025年で試す\n\nワークシート（A4・2枚）\n\n2024年の100日で、2つの判定を作成\n\nA：線を1本だけ引く\nB：雨の日を四角で細かく囲む\n\n同じ線と四角を、2025年の100日の図に転記\nAとBの間違いを、年ごとに集計"
+  },
+  {
+    "objectID": "overfitting.html#peek-sheet-result",
+    "href": "overfitting.html#peek-sheet-result",
+    "title": "過学習",
+    "section": "2025年の天気で試した結果",
+    "text": "2025年の天気で試した結果\n\n\n\n\n\n\n\n\n\n\n\n黒い丸：間違えた日（コンピュータが作った線と四角の例）\n\n\n\n\n\n\n\n\n結果\n\n\n\n細かく囲むと、2024年の間違いはなくなる\nその四角を2025年に使うと、線1本よりも間違いが多い"
+  },
+  {
+    "objectID": "overfitting.html#peek-overfitting",
+    "href": "overfitting.html#peek-overfitting",
+    "title": "過学習",
+    "section": "過学習（Overfitting）",
+    "text": "過学習（Overfitting）\n\n\n過学習：作るときに使ったデータの細部まで覚え込み、新しいデータで成績が落ちること\n\n\n\n\n\n作ったデータ\n新しいデータ\n\n\n\n\n単純すぎる\n低い\n低い\n\n\nちょうど良い\n高い\n高い\n\n\n過学習\nほぼ満点\n低い\n\n\n\n\n試験でいえば、過去問の答えを丸暗記した状態\n\n過去問なら満点でも、今年の問題は解けない"
+  },
+  {
+    "objectID": "overfitting.html#細い四角はたまたま降った1日を覚えている",
+    "href": "overfitting.html#細い四角はたまたま降った1日を覚えている",
+    "title": "過学習",
+    "section": "細い四角は、たまたま降った1日を覚えている",
+    "text": "細い四角は、たまたま降った1日を覚えている\n\n\n\n\n\n\n\n\n\n\n\n深さの制限なしの木の一部を拡大した図\n\n\n同じ湿度と気圧でも、降る日と降らない日がある\n1日だけを囲む四角は、次の年には役に立たない"
+  },
+  {
+    "objectID": "overfitting.html#peek-split",
+    "href": "overfitting.html#peek-split",
+    "title": "過学習",
+    "section": "訓練データとテストデータ",
+    "text": "訓練データとテストデータ\n\n\n訓練データ（training data）：木を作るのに使うデータ\nテストデータ（test data）：作るのには使わず、採点だけに使うデータ\n\n\n\n\n\n\n\n\n\n\n\n本当の実力は、作るときに使っていないデータで測る"
+  },
+  {
+    "objectID": "overfitting.html#peek-curve",
+    "href": "overfitting.html#peek-curve",
+    "title": "過学習",
+    "section": "深さを変えて、両方で採点する",
+    "text": "深さを変えて、両方で採点する\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n結果\n\n\n\n訓練データの正解率は、深くするほど上がる\nテストデータの正解率は、浅い木がいちばん高く、深くすると下がる\n2本の線の差が広がった所で、過学習が起きている"
+  },
+  {
+    "objectID": "overfitting.html#peek-generalization",
+    "href": "overfitting.html#peek-generalization",
+    "title": "過学習",
+    "section": "汎化（Generalization）",
+    "text": "汎化（Generalization）\n\n\n汎化：作るときに使っていないデータにも通用すること\n機械学習で目指すのは、訓練データでの満点ではなく汎化\n\n過学習を防ぐ方法\n\n木を浅くする\n訓練データを増やす"
+  },
+  {
+    "objectID": "overfitting.html#深さもテストデータで選んではいけない",
+    "href": "overfitting.html#深さもテストデータで選んではいけない",
+    "title": "過学習",
+    "section": "深さもテストデータで選んではいけない",
+    "text": "深さもテストデータで選んではいけない\n\n\nテストデータの成績がいちばん良い深さを選ぶと、テストデータに合わせたことになる\n\nその成績は、たまたま良かった分だけ高めに出る\n\n深さを選ぶためのデータを、別に用意する\n\n\n\n\n\n\n\n\n\n\n\n検証データ（validation data）：深さのように、人が決める値を選ぶためのデータ"
+  },
+  {
+    "objectID": "overfitting.html#まとめ",
+    "href": "overfitting.html#まとめ",
+    "title": "過学習",
+    "section": "まとめ",
+    "text": "まとめ\n\n\n過学習：訓練データの細部まで覚え込み、新しいデータで成績が落ちること\n訓練データでの満点は、実力の証拠にならない\nテストデータ：作るのには使わず、採点だけに使うデータ\n汎化：作るときに使っていないデータにも通用すること"
+  },
+  {
+    "objectID": "overfitting.html#参考python-で確かめる",
+    "href": "overfitting.html#参考python-で確かめる",
+    "title": "過学習",
+    "section": "（参考）Python で確かめる",
+    "text": "（参考）Python で確かめる\n\nrain.csv を作業フォルダ（Python を実行するフォルダ）に置く。\n\nimport pandas as pd    # pip install pandas\n\nrain = pd.read_csv(\"rain.csv\")\n\n\nfrom sklearn.tree import DecisionTreeClassifier    # pip install scikit-learn\n\nfeatures = [\"humidity\", \"pressure\"]\ntrain = rain[rain[\"date\"] &lt; \"2025-01-01\"]     # 2024年\ntest = rain[rain[\"date\"] &gt;= \"2025-01-01\"]     # 2025年\n\nfor depth in [1, 2, 4, 8, None]:              # None：深さの制限なし\n    tree = DecisionTreeClassifier(max_depth=depth, random_state=0)\n    tree.fit(train[features], train[\"rainy\"])\n    print(f\"depth {depth}: train {tree.score(train[features], train['rainy']):.3f}\"\n          f\"  test {tree.score(test[features], test['rainy']):.3f}\")\n\ndepth 1: train 0.863  test 0.893\ndepth 2: train 0.863  test 0.893\ndepth 4: train 0.888  test 0.879\ndepth 8: train 0.945  test 0.858\ndepth None: train 0.992  test 0.805"
+  }
+]
