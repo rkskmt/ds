@@ -1,0 +1,278 @@
+---
+title: "良い線とは何か"
+subtitle: "評価指標と、間違いの重さ"
+---
+
+```{python}
+#| echo: false
+from tools.figures import *
+from tools.lecture import *
+
+tumor = load("sheet-tumor")
+LOW, HIGH = int(tumor.radius.min()), int(tumor.radius.max()) + 1
+
+def judge(line):
+    return counts(tumor.radius >= line, tumor.malignant)
+
+def tumor_bars(line=None):
+    bars(tumor.radius, tumor.malignant, np.arange(LOW, HIGH + 1), "Size of the cell nuclei (mean radius)", ("malignant", "benign"),
+         line=line, ticks=(np.arange(LOW, HIGH + 1),))
+```
+
+## 腫瘍の検査
+
+- 腫瘍から細胞を取り、顕微鏡で核の大きさを測る
+- 悪性の腫瘍は、細胞の核が大きい傾向がある
+- 核の大きさから、悪性か良性かを判定したい
+
+```{python}
+#| echo: false
+#| fig-align: center
+tumor_bars()
+```
+
+::: {.caption-note}
+出典：[Breast Cancer Wisconsin (Diagnostic)](https://archive.ics.uci.edu/dataset/17/breast+cancer+wisconsin+diagnostic)（UCI Machine Learning Repository, CC BY 4.0）から無作為に100件
+:::
+
+
+## 線を15に引いてみる {#peek-line15}
+
+```{python}
+#| echo: false
+#| fig-align: center
+tumor_bars(15)
+```
+
+```{python}
+#| echo: false
+#| output: asis
+TP, FN, FP, TN = judge(15)
+markdown_table(["", "実際は悪性", "実際は良性"],
+               [["**悪性と判定**", f"**TP** {TP}", f"**FP** {FP}（誤報）"], ["**良性と判定**", f"**FN** {FN}（見逃し）", f"**TN** {TN}"]])
+```
+
+
+## 正解率（[Accuracy]{.en}） {#peek-accuracy}
+
+正しく判定できた割合
+
+$$\text{Accuracy}=\frac{TP+TN}{TP+FP+FN+TN}$$
+
+```{python}
+#| echo: false
+#| output: asis
+print(f"線15では $\\dfrac{{{TP}+{TN}}}{{{TP + FN + FP + TN}}}={(TP + TN) / 100:.2f}$")
+```
+
+::: {.callout-important title="質問"}
+この検査は、よくできた検査といえるか
+:::
+
+
+## 何もしない検査でも、正解率は高くなる
+
+100人のうち5人が病気のとき、**全員を「病気ではない」と判定する**検査
+
+| | 実際は病気 | 実際は病気ではない |
+|:--:|:--:|:--:|
+| **病気と判定** | 0 | 0 |
+| **病気ではないと判定** | 5 | 95 |
+
+- 正解率は 95%
+- 病気の人を1人も見つけていない
+
+::: {.takeaway}
+片方のクラスが少ないと、正解率だけでは良し悪しが分からない
+:::
+
+
+## 適合率（[Precision]{.en}） {#peek-precision}
+
+**悪性と判定した中で**、本当に悪性だった割合
+
+$$\text{Precision}=\frac{TP}{TP+FP}$$
+
+```{python}
+#| echo: false
+#| output: asis
+print(f"線15では $\\dfrac{{{TP}}}{{{TP}+{FP}}}\\approx {TP / (TP + FP):.2f}$")
+```
+
+- 誤報（FP）が多いほど下がる
+
+
+## 再現率（[Recall]{.en}） {#peek-recall}
+
+**本当に悪性の中で**、悪性と判定できた割合
+
+$$\text{Recall}=\frac{TP}{TP+FN}$$
+
+```{python}
+#| echo: false
+#| output: asis
+print(f"線15では $\\dfrac{{{TP}}}{{{TP}+{FN}}}= {TP / (TP + FN):.2f}$")
+```
+
+- 見逃し（FN）が多いほど下がる
+
+
+## 分母のちがい
+
+```{python}
+#| echo: false
+#| fig-align: center
+fig, axes = plt.subplots(1, 2, figsize=(10.5, 4))
+for ax, title, chosen in ((axes[0], "Precision: judged malignant", [(0, 1), (1, 1)]), (axes[1], "Recall: actually malignant", [(0, 1), (0, 0)])):
+    for (x, y), text in {(0, 1): f"TP {TP}", (1, 1): f"FP {FP}", (0, 0): f"FN {FN}", (1, 0): f"TN {TN}"}.items():
+        inside = (x, y) in chosen
+        ax.add_patch(plt.Rectangle((x, y), 1, 1, facecolor="#fbe3c0" if inside else "white", edgecolor="black", linewidth=1.5))
+        ax.text(x + 0.5, y + 0.5, text, ha="center", va="center", fontsize=20, color="black" if inside else "#b0b5bd", fontweight="bold" if (x, y) == (0, 1) else "normal")
+    ax.set_xlim(0, 2); ax.set_ylim(0, 2); ax.set_aspect("equal")
+    ax.set_xticks([0.5, 1.5], ["actual: malignant", "actual: benign"]); ax.set_yticks([1.5, 0.5], ["judged\nmalignant", "judged\nbenign"])
+    ax.tick_params(length=0)
+    for s in ax.spines.values():
+        s.set_visible(False)
+    ax.set_title(title, fontsize=14)
+fig.tight_layout()
+plt.show()
+```
+
+::: {.caption-note}
+色を付けた2マスが分母、TP が分子
+:::
+
+
+## 線を動かすと、2つの指標は逆に動く {#peek-tradeoff}
+
+```{python}
+#| echo: false
+#| fig-align: center
+lines = np.arange(10, 19)
+r = np.array([judge(t) for t in lines])
+fig, ax = plt.subplots(figsize=(9.5, 4.3))
+ax.plot(lines, r[:, 0] / (r[:, 0] + r[:, 2]), "s-", color=NEGATIVE, linewidth=2.2, label="Precision")
+ax.plot(lines, r[:, 0] / (r[:, 0] + r[:, 1]), "o-", color=POSITIVE, linewidth=2.2, label="Recall")
+ax.set_xlabel("Line (judged malignant at or above it)")
+ax.set_ylim(0, 1.05)
+ax.grid(alpha=0.3)
+ax.legend(frameon=False, loc="lower center")
+fig.tight_layout()
+plt.show()
+```
+
+::: {.callout-note title="結果"}
+- 線を右へ動かすと、誤報が減って見逃しが増える
+- 両方を高くするには、線を動かすのではなく、別の手がかりが必要になる
+:::
+
+
+## 見逃しと誤報、困るのはどちらか {#peek-which}
+
+| 場面 | 見逃し（FN） | 誤報（FP） |
+|---|---|---|
+| 病気の検査 | 治療が遅れる | もう一度検査を受ける |
+| 迷惑メール | 迷惑メールを1通読む | 大事なメールに気付かない |
+| 火災報知器 | 逃げ遅れる | 確認に行く |
+
+::: {.takeaway}
+どちらの間違いが重いかは、場面によって変わる
+:::
+
+
+## 間違いに重さをつける {#peek-cost}
+
+見逃し1件を、誤報 $w$ 件分の重さとみなして合計する
+
+$$\text{合計}=FN\times w+FP$$
+
+```{python}
+#| echo: false
+#| output: asis
+rows = []
+for t in (14, 15):
+    _, fn, fp, _ = judge(t)
+    rows.append([f"**線{t}**", fn, fp, f"{fn} × 10 ＋ {fp} ＝ **{fn * 10 + fp}**"])
+markdown_table(["", "FN（見逃し）", "FP（誤報）", "合計（$w=10$ のとき）"], rows)
+```
+
+::: {.caption-note}
+$w=10$ なら、合計の小さい線14のほうが良い
+:::
+
+
+## ワークシート：検査の線を決める {.badge-practice}
+
+[**ワークシート（A4・1枚）**](pdf/worksheet-metrics.pdf){target="_blank"}
+
+1. 線12・14・16の Accuracy・Precision・Recall を計算
+2. 重さ 1・10・100 について、合計がいちばん小さい線を選択
+3. 自分で重さを決めて、線を選択（理由も）
+
+
+## 重さを変えると、良い線が動く {#peek-best-line}
+
+```{python}
+#| echo: false
+#| fig-align: center
+fig, axes = plt.subplots(1, 3, figsize=(12, 3.9))
+for ax, w in zip(axes, (1, 10, 100)):
+    total = r[:, 1] * w + r[:, 2]
+    best = int(np.argmin(total))
+    ax.bar(lines, total, color=[LINE if i == best else "#cfd8e3" for i in range(len(lines))])
+    ax.text(lines[best], total[best] + max(total) * 0.02, f"line {lines[best]}", ha="center", color=LINE, fontweight="bold", fontsize=14)
+    ax.set_title(f"1 miss = {w} false alarm{'s' if w > 1 else ''}")
+    ax.set_xticks(lines); ax.set_yticks([]); ax.spines["left"].set_visible(False)
+    ax.set_xlabel("Line")
+axes[0].set_ylabel("Total")
+fig.tight_layout()
+plt.show()
+```
+
+::: {.callout-note title="結果"}
+見逃しを重く見るほど、良い線は左へ動く（悪性と判定する範囲が広がる）
+:::
+
+
+## まとめ
+
+- **Accuracy**：正しく判定できた割合
+   - 片方のクラスが少ないときは当てにならない
+- **Precision**：陽性と判定した中で、本当に陽性だった割合（誤報に敏感）
+- **Recall**：本当に陽性の中で、陽性と判定できた割合（見逃しに敏感）
+- 計算で決まるのは、**重さを決めた後**の良い線
+   - どちらの間違いを重く見るかは、人が決める
+
+
+## （参考）Python で計算する
+
+[sheet-tumor.csv](data/sheet-tumor.csv) を作業フォルダ（Python を実行するフォルダ）に置く。
+
+```{python}
+#| echo: true
+#| eval: false
+import pandas as pd    # pip install pandas
+
+tumor = pd.read_csv("sheet-tumor.csv")    # radius：核の大きさ、malignant：1 = 悪性、0 = 良性
+```
+
+```{python}
+#| echo: false
+import pandas as pd
+tumor = pd.read_csv("data/sheet-tumor.csv")
+```
+
+```{python}
+#| echo: true
+weight = 10    # 見逃し1件は、誤報何件分か
+malignant = tumor["malignant"] == 1
+
+for line in range(10, 19):
+    judged = tumor["radius"] >= line    # 悪性と判定したら True
+    TP = (judged & malignant).sum()
+    FP = (judged & ~malignant).sum()
+    FN = (~judged & malignant).sum()
+    precision, recall = TP / (TP + FP), TP / (TP + FN)
+    total = FN * weight + FP
+    print(f"line {line}: precision {precision:.2f}  recall {recall:.2f}  total {total}")
+```

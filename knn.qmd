@@ -1,0 +1,294 @@
+---
+title: "似た日を探して予測する"
+subtitle: "k-NN による回帰"
+---
+
+```{python}
+#| echo: false
+from tools.figures import *
+from tools.lecture import *
+
+bike = load("bike")
+rides = bike.rides.values.astype(float)
+sheet = load("sheet-bike")
+days, asked = sheet[:100], sheet[100:]
+day_rides = days.rides.values.astype(float)
+FEATURES = ["temp", "dayoff", "clear"]
+WEIGHT = np.array([1, 10, 5.0])      # 気温1℃、休日のちがい、天気のちがい
+
+def error(n, k=5):
+    return np.mean([knn_error(bike[FEATURES[:n]].values * WEIGHT[:n], rides, k=k, seed=s) for s in range(5)])
+
+def guess(row, n):
+    i = nearest(days[FEATURES[:n]].values * WEIGHT[:n], row[FEATURES[:n]].values.astype(float) * WEIGHT[:n], 5)
+    return i, day_rides[i].mean()
+```
+
+## 明日、自転車を何台用意する？
+
+- 街のレンタル自転車で、会員ではない人に1日に貸し出した台数
+- 731日分の記録（ワシントン D.C.、2011〜2012年）
+
+```{python}
+#| echo: false
+#| fig-align: center
+fig, ax = plt.subplots(figsize=(10.5, 3.9))
+ax.plot(np.arange(len(bike)), rides, color=NEGATIVE, linewidth=0.9)
+starts = [i for i, d in enumerate(bike.date) if d.endswith("-01") and d[5:7] in ("01", "04", "07", "10")]
+ax.set_xticks(starts, [bike.date[i][:7].replace("-", "/") for i in starts], fontsize=10.5)
+ax.set_ylabel("Rentals")
+ax.set_ylim(0)
+ax.grid(alpha=0.3)
+fig.tight_layout()
+plt.show()
+```
+
+::: {.caption-note}
+出典：[Bike Sharing Dataset](https://archive.ics.uci.edu/dataset/275/bike+sharing+dataset)（Fanaee-T, Gama, UCI Machine Learning Repository, CC BY 4.0）
+:::
+
+
+## 回帰（[Regression]{.en}） {#peek-regression}
+
+- **回帰**：数値を予測すること
+
+| | 分類 | 回帰 |
+|---|---|---|
+| 答え | グループ | 数値 |
+| 例 | 雨が降ったか | 何台借りられるか |
+| 間違いの測り方 | 当たりか、はずれか | どれだけずれたか |
+
+
+## 予想する手がかり
+
+::: {.callout-important title="質問"}
+- 明日の貸出数を予想するために、何を知りたいか
+- その中で、いちばん効きそうなものはどれか
+:::
+
+
+## 気温が高い日ほど、貸出が多い {#peek-temp}
+
+```{python}
+#| echo: false
+#| fig-align: center
+fig, ax = plt.subplots(figsize=(9, 4.5))
+ax.scatter(bike.temp, rides, s=16, color=NEGATIVE, alpha=0.6)
+ax.set_xlabel("Mean temperature (°C)")
+ax.set_ylabel("Rentals")
+ax.grid(alpha=0.3)
+fig.tight_layout()
+plt.show()
+```
+
+::: {.callout-note title="結果"}
+- 暑い日ほど多い傾向がある
+- 同じ気温でも、日によって台数が大きく違う
+:::
+
+
+## 似た日の平均で予測する {#peek-nearest}
+
+気温 10.6 ℃ の日を、記録にある100日から予測する
+
+```{python}
+#| echo: false
+#| fig-align: center
+target = asked.iloc[3]
+i, value = guess(target, 1)
+assert target.temp == 10.6
+fig, ax = plt.subplots(figsize=(9, 4.4))
+ax.scatter(days.temp, day_rides, s=26, facecolor="white", edgecolor=NEGATIVE)
+ax.scatter(days.temp.values[i], day_rides[i], s=60, color=POSITIVE, zorder=3, label="5 closest temperatures")
+ax.axvline(target.temp, color=GRAY, linestyle="--", linewidth=1.5)
+ax.plot(target.temp, value, "*", color=LINE, markersize=20, zorder=4, label=f"mean of the 5 days: {value:.0f} (prediction)")
+ax.set_xlabel("Mean temperature (°C)")
+ax.set_ylabel("Rentals")
+ax.grid(alpha=0.3)
+ax.legend(frameon=False, loc="upper left")
+fig.tight_layout()
+plt.show()
+```
+
+
+## k 近傍法（[k-Nearest Neighbors]{.en}） {#peek-knn}
+
+1. 予測したい日と、記録にあるすべての日との「ちがい」を計算する
+2. ちがいの小さい順に **$k$ 個**を選ぶ
+3. 選んだ $k$ 個の値を**平均**して、予測とする
+
+- **k-NN** と略す
+- 分類に使うときは、平均の代わりに多数決をとる
+
+
+## 予測の良し悪しを、ずれの平均で測る {#peek-mae}
+
+- **誤差**：予測と実際の差（マイナスはつけない）
+- **平均絶対誤差（[**Mean Absolute Error**]{.en}, MAE）**：誤差の平均
+
+| | 予測 | 実際 | 誤差 |
+|:--:|:--:|:--:|:--:|
+| 1日目 | 300 | 250 | 50 |
+| 2日目 | 800 | 950 | 150 |
+| | | **MAE** | **100** |
+
+::: {.caption-note}
+説明用の例
+:::
+
+
+## 同じ気温でも、休日は貸出が多い {#peek-dayoff}
+
+```{python}
+#| echo: false
+#| fig-align: center
+fig, ax = plt.subplots(figsize=(9, 4.6))
+points(ax, bike.temp.values, rides, bike.dayoff == 1, ("day off", "workday"), size=22)
+ax.set_xlabel("Mean temperature (°C)")
+ax.set_ylabel("Rentals")
+ax.grid(alpha=0.3)
+ax.legend(frameon=False, loc="upper left")
+fig.tight_layout()
+plt.show()
+```
+
+::: {.takeaway}
+気温だけで選ぶと、平日の予測に休日が混ざる
+:::
+
+
+## 特徴量を足して「ちがい」を計算する {#peek-distance}
+
+ちがい ＝ 気温の差 ＋（休日か平日かがちがえば 10）＋（晴れかどうかがちがえば 5）
+
+| | 気温 | 休日か | 天気 | 予測したい日とのちがい |
+|---|:--:|:--:|:--:|---|
+| **予測したい日** | 20 ℃ | 平日 | 晴れ | |
+| 日 ア | 21 ℃ | 休日 | 晴れ | 1 ＋ 10 ＋ 0 ＝ **11** |
+| 日 イ | 24 ℃ | 平日 | 晴れ | 4 ＋ 0 ＋ 0 ＝ **4** |
+| 日 ウ | 20 ℃ | 平日 | 雨 | 0 ＋ 0 ＋ 5 ＝ **5** |
+
+- 「休日のちがいは、気温 10 ℃分のちがい」とみなしている
+- 特徴量が3つあると散布図には描けないが、足し算はできる
+
+
+## ワークシート：似た日を探して予測する {.badge-practice}
+
+[**ワークシート（A4・2枚）**](pdf/worksheet-knn.pdf){target="_blank"}
+
+1. 気温だけで似た5日を選び、平均を計算
+2. 休日と天気も使って似た5日を選び、平均を計算
+3. 実際の貸出数との誤差を、4日分まとめて比較
+
+
+## 4日分の答え {#peek-answers}
+
+```{python}
+#| echo: false
+#| output: asis
+rows, miss = [], []
+for _, r in asked.iterrows():
+    one, three = guess(r, 1)[1], guess(r, 3)[1]
+    miss.append((abs(one - r.rides), abs(three - r.rides)))
+    rows.append([f"**{r.no}**", r.date.replace("-", "/"), f"{one:.0f}", f"{three:.0f}", f"**{r.rides}**"])
+rows.append(["", "**MAE**", *[f"**{m:.0f}**" for m in np.mean(miss, axis=0)], ""])
+markdown_table(["", "日付", "気温だけの予測", "休日と天気も使う予測", "実際"], rows)
+```
+
+::: {.callout-important title="質問"}
+Bの日は、どちらの予測も大きくはずれている。この日に何があったのか
+:::
+
+
+## データにないことは予測できない {#peek-sandy}
+
+- Bの日（2012年10月29日）は、大型のハリケーン「サンディ」が東海岸に上陸した日
+- 使った特徴量は、気温・休日か・晴れかの3つ
+   - 「ハリケーンが来る」ことは、どの特徴量にも入っていない
+   - 似た日を探しても、同じような日は記録にない
+
+::: {.takeaway}
+予測できるのは、特徴量に表れていて、過去に似た例があることだけ
+:::
+
+
+## 特徴量を足すと、ずれが小さくなる {#peek-errors}
+
+731日すべてで試した結果
+
+```{python}
+#| echo: false
+#| fig-align: center
+base = np.abs(rides - rides.mean()).mean()
+errors(["always the overall mean", "temperature", "temperature, day off", "temperature, day off, clear sky"], [base, error(1), error(2), error(3)])
+```
+
+::: {.caption-note}
+予測する日の記録は使わず、残りの日から似た5日を選んだ
+:::
+
+
+## $k$ の選び方 {#peek-k}
+
+```{python}
+#| echo: false
+#| fig-align: center
+ks = [1, 2, 3, 5, 7, 10, 15, 20, 30, 50, 100, 200]
+fig, ax = plt.subplots(figsize=(9, 4.2))
+ax.plot(ks, [error(3, k) for k in ks], "o-", color=NEGATIVE, linewidth=2.2)
+ax.set_xscale("log")
+ax.set_xticks(ks, ks)
+ax.minorticks_off()
+ax.set_xlabel("k (number of days averaged)")
+ax.set_ylabel("MAE (rentals)")
+ax.grid(alpha=0.3)
+fig.tight_layout()
+plt.show()
+```
+
+::: {.callout-note title="結果"}
+- $k$ が小さすぎると、たまたま似ていた1日に振り回される（[過学習](overfitting.qmd#peek-overfitting){.peek}）
+- $k$ が大きすぎると、似ていない日まで平均に入る
+:::
+
+
+## まとめ
+
+- **回帰**：数値を予測すること
+- **k-NN**：似ている $k$ 個を探し、その平均を予測とする
+- **MAE**：予測と実際のずれの平均
+- 効く特徴量を足すと、ずれが小さくなる
+- 特徴量に表れないことは予測できない
+
+
+## （参考）Python で予測する
+
+[sheet-bike.csv](data/sheet-bike.csv) を作業フォルダ（Python を実行するフォルダ）に置く。
+
+```{python}
+#| echo: true
+#| eval: false
+import pandas as pd    # pip install pandas
+
+sheet = pd.read_csv("sheet-bike.csv")
+```
+
+```{python}
+#| echo: false
+import pandas as pd
+sheet = pd.read_csv("data/sheet-bike.csv")
+```
+
+```{python}
+#| echo: true
+days = sheet[:100]      # 記録にある100日
+asked = sheet[100:]     # 予測する4日（A〜D）
+
+for _, day in asked.iterrows():
+    difference = ((days["temp"] - day["temp"]).abs()
+                  + 10 * (days["dayoff"] != day["dayoff"])
+                  + 5 * (days["clear"] != day["clear"])).round(1)
+    closest = difference.sort_values(kind="stable").index[:5]    # ちがいの小さい5日
+    predicted = days.loc[closest, "rides"].mean()
+    print(f"{day['no']}: predicted {predicted:.0f}, actual {day['rides']}")
+```

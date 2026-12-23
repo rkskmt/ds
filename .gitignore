@@ -1,0 +1,60 @@
+# Quarto
+.quarto/
+_site/
+site_libs/
+*_files/
+*.quarto_ipynb
+
+# PDFs: worksheets (tools/worksheets.py) and slides (tools/handouts); see README.
+# Deployed via gh-pages from the local working dir; not committed.
+pdf/
+
+# Extensions (optional - 通常はコミットする)
+# _extensions/
+
+# Python
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.venv/
+venv/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.cursor/
+.windsurf/
+*.swp
+
+# Original datasets, downloaded by tools/make_data.py
+/.raw/
+
+/.quarto/
+**/*.quarto_ipynb
+
+# format-resources the cleanslidekit extension copies next to rendered decks
+# (sources live in _extensions/rkskmt/cleanslidekit/ — these root copies are build output)
+/custom.css
+/slide-ui.js
+/search-ui.js
+/peek-ui.js
+/badge-ui.js
+/toc-ui.js
+/network-ui.js
+/attention-ui.js
+/double-struck.js
+/double-struck.woff2
+
+# IPython state from the project-local profile; only the startup file is tracked
+.ipython/*
+!.ipython/profile_default/
+.ipython/profile_default/*
+!.ipython/profile_default/startup/
+.ipython/profile_default/startup/*
+!.ipython/profile_default/startup/00-fig-cap.py
+
+# quarto renders html next to the qmd before moving it into _site
+/*.html

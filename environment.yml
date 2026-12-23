@@ -1,0 +1,17 @@
+name: ds
+channels:
+  - conda-forge
+  - nodefaults
+dependencies:
+  - python=3.12
+  - jupyter
+  - nbformat
+  - nbclient
+  - ipykernel
+  - numpy
+  - pandas
+  - matplotlib
+  - pillow  # tools/fig_cap.py
+  - scikit-learn
+  - d2  # diagram rendering for the quarto-d2 extension
+  - pip

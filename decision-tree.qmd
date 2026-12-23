@@ -1,0 +1,264 @@
+---
+title: "決定木"
+subtitle: "質問を重ねて分類する"
+---
+
+```{python}
+#| echo: false
+from tools.figures import *
+from tools.lecture import *
+
+people = load("sheet-titanic")
+alive = people.survived.values == 1
+QUESTIONS = {
+    "女性か": (people.sex == "female").values,
+    "1等か": (people.pclass == 1).values,
+    "1等か2等か": (people.pclass <= 2).values,
+    "16歳未満か": (people.age < 16).values,
+}
+
+ENGLISH = {"女性か": "female?", "1等か": "1st class?", "1等か2等か": "1st or 2nd class?", "16歳未満か": "under 16?"}   # figures
+
+def split(question, group=None):
+    """(生存, 死亡) of the yes side and of the no side, within a group of people."""
+    group = np.ones(len(people), bool) if group is None else group
+    q = QUESTIONS[question]
+    return [(int(np.sum(alive & s)), int(np.sum(~alive & s))) for s in (group & q, group & ~q)]
+
+def ranking(group, questions):
+    rows = []
+    for name in questions:
+        yes, no = split(name, group)
+        average = (sum(yes) * gini(*yes) + sum(no) * gini(*no)) / (sum(yes) + sum(no))
+        rows.append([average, name, yes, no])
+    low = min(row[0] for row in rows)
+    markdown_table(["質問", "はい（生存・死亡）", "いいえ（生存・死亡）", "加重平均"],
+                   [[f"**{n}**" if g == low else n, f"{a[0]}・{a[1]}", f"{b[0]}・{b[1]}", f"**{g:.2f}**" if g == low else f"{g:.2f}"] for g, n, a, b in rows])
+
+woman = QUESTIONS["女性か"]
+```
+
+## タイタニック号の乗客名簿
+
+- 1912年、北大西洋で沈没した客船
+- 名簿には、乗客の**性別**、**客室の等級**（1等〜3等）、**年齢**が残っている
+
+```{python}
+#| echo: false
+#| output: asis
+rows = [[r.no, {"female": "女", "male": "男"}[r.sex], f"{r.pclass}等", f"{r.age:.0f}歳", "生存" if r.survived else "死亡"] for r in people[:5].itertuples()]
+markdown_table(["番号", "性別", "等級", "年齢", "結果"], rows)
+```
+
+::: {.callout-important title="質問"}
+この3つの特徴量から、生存したかどうかを見分けられるか
+:::
+
+::: {.caption-note}
+出典：[seaborn-data](https://github.com/mwaskom/seaborn-data) の titanic.csv から、年齢の記録がある乗客を無作為に100人
+:::
+
+
+## 「はい」か「いいえ」で答える質問で分ける
+
+- 線を引くことは、質問をすることと同じ
+   - [「くちばしの長さは 42 mm 未満か」](gini.qmd#peek-two-lines){.peek}
+- 質問の形にすれば、性別のように**数字でない特徴量**も使える
+- 3つ以上の特徴量も使える（散布図を描く必要がない）
+
+
+## 最初の質問：「女性か」 {#peek-first}
+
+```{python}
+#| echo: false
+#| fig-align: center
+tree_figure((ENGLISH["女性か"], *split("女性か")), size=(9, 3.6))
+```
+
+- 分かれた先では、**人数の多いほう**を答えにする
+
+
+## 決定木（[Decision Tree]{.en}） {#peek-tree}
+
+- **決定木**：質問を重ねて答えにたどり着く分類の方法
+- **深さ（[depth]{.en}）**：答えまでに通る質問の数
+
+良い木を作る手順
+
+1. 質問の候補をすべて試し、[ジニ不純度の加重平均](gini.qmd#peek-weighted){.peek}がいちばん小さいものを選ぶ
+2. 分かれた先のグループそれぞれで、1をくり返す
+3. 決めた深さになるか、グループが1種類だけになったら止める
+
+
+## ワークシート：最初の質問を選ぶ {.badge-practice}
+
+[**ワークシート（A4・2枚）**](pdf/worksheet-decision-tree.pdf){target="_blank"}の問1
+
+- 4つの質問を4人で分担し、加重平均を計算
+   - 女性か
+   - 1等か
+   - 1等か2等か
+   - 16歳未満か
+
+
+## いちばん良い最初の質問 {#peek-root}
+
+```{python}
+#| echo: false
+#| output: asis
+ranking(None, QUESTIONS)
+```
+
+::: {.callout-note title="結果"}
+- 選ばれるのは「女性か」
+- 救命ボートには、女性と子どもを先に乗せる方針がとられた
+:::
+
+
+## ワークシート：2段目の質問を選ぶ {.badge-practice}
+
+[**ワークシート（A4・2枚）**](pdf/worksheet-decision-tree.pdf){target="_blank"}の問2〜問4
+
+- 女性のグループと男性のグループで、それぞれ次の質問を選択
+- 木を完成させて、当てた人数を計算
+
+
+## 2段目の質問 {#peek-second}
+
+::: {.columns}
+::: {.column width="50%"}
+**女性のグループ**
+
+```{python}
+#| echo: false
+#| output: asis
+ranking(woman, [q for q in QUESTIONS if q != "女性か"])
+```
+:::
+::: {.column width="50%"}
+**男性のグループ**
+
+```{python}
+#| echo: false
+#| output: asis
+ranking(~woman, [q for q in QUESTIONS if q != "女性か"])
+```
+:::
+:::
+
+::: {.callout-note title="結果"}
+グループによって、選ばれる質問が違う
+:::
+
+
+## 深さ2の木 {#peek-depth2}
+
+```{python}
+#| echo: false
+#| fig-align: center
+second = {}
+for name, group in (("w", woman), ("m", ~woman)):
+    choice = [(sum(sum(s) * gini(*s) for s in split(q, group)), i, q) for i, q in enumerate(QUESTIONS) if q != "女性か"]
+    second[name] = min(choice)[2]
+tree_figure((ENGLISH["女性か"], (ENGLISH[second["w"]], *split(second["w"], woman)), (ENGLISH[second["m"]], *split(second["m"], ~woman))), size=(12, 5))
+```
+
+
+## 木は、文章として読める
+
+- 女性で、1等か2等なら、生存
+- 女性で、3等なら、死亡
+- 男性なら、どの等級でも死亡
+
+::: {.callout-tip title="チェックポイント"}
+- 男性のグループは、2段目の質問で分けても答えが変わらない
+   - 質問の後も、両側とも死亡のほうが多い
+- なぜその答えになったかを、質問をたどって説明できる
+:::
+
+
+## 採点する
+
+```{python}
+#| echo: false
+#| output: asis
+def right(groups):
+    return sum(max(g) for g in groups)
+
+one = split("女性か")
+two = split(second["w"], woman) + split(second["m"], ~woman)
+always = max(alive.sum(), (~alive).sum())
+markdown_table(["判定の方法", "正しく当てた人数（100人中）"], [["全員「死亡」と答える", always], ["深さ1の木", right(one)], ["深さ2の木", right(two)]])
+```
+
+::: {.callout-important title="質問"}
+質問をもっと増やすと、当てた人数はどうなるか
+:::
+
+
+## 質問を増やすほど、当てた人数は増える {#peek-deeper}
+
+```{python}
+#| echo: false
+#| fig-align: center
+T = np.c_[(people.sex == "female") * 1, people.pclass, people.age].astype(float)
+label = alive.astype(int)
+depths = np.arange(0, 11)
+fig, ax = plt.subplots(figsize=(9, 4.1))
+score = [accuracy(grow(T, label, d), T, label) * 100 for d in depths]
+ax.plot(depths, score, "o-", color=POSITIVE, linewidth=2.2)
+ax.set_xlabel("Tree depth")
+ax.set_ylabel("Correct (out of 100)")
+ax.set_xticks(depths)
+ax.set_ylim(60, 101)
+ax.grid(alpha=0.3)
+fig.tight_layout()
+plt.show()
+```
+
+::: {.callout-important title="質問"}
+この100人をほとんど当てられる深い木は、**この100人に入っていない乗客**も同じくらい当てられるか
+:::
+
+
+## まとめ
+
+- **決定木**：「はい」か「いいえ」で答える質問を重ねて分類する
+- 質問は、ジニ不純度の加重平均がいちばん小さいものを選ぶ
+- 数字でない特徴量も、3つ以上の特徴量も使える
+- 答えの理由を、質問の順にたどって説明できる
+
+
+## （参考）Python で木を作る
+
+[sheet-titanic.csv](data/sheet-titanic.csv) を作業フォルダ（Python を実行するフォルダ）に置く。
+
+```{python}
+#| echo: true
+#| eval: false
+import pandas as pd    # pip install pandas
+
+people = pd.read_csv("sheet-titanic.csv")
+```
+
+```{python}
+#| echo: false
+import pandas as pd
+people = pd.read_csv("data/sheet-titanic.csv")
+```
+
+```{python}
+#| echo: true
+from sklearn.tree import DecisionTreeClassifier, export_text    # pip install scikit-learn
+
+X = pd.DataFrame({
+    "female": people["sex"] == "female",
+    "class": people["pclass"],
+    "age": people["age"],
+})
+y = people["survived"]    # 1 = 生存、0 = 死亡
+
+tree = DecisionTreeClassifier(max_depth=2, random_state=0).fit(X, y)
+print(export_text(tree, feature_names=list(X.columns)))
+print("correct:", (tree.predict(X) == y).sum(), "/", len(y))
+```

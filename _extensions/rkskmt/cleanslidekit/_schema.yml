@@ -1,0 +1,211 @@
+# Quarto Wizard schema for CleanSlideKit RevealJS.
+#
+# Documents the CSS classes and filter attributes this theme contributes so
+# editors (via Quarto Wizard) can offer autocompletion, validation and hover
+# documentation. See https://m.canouil.dev/quarto-wizard/.
+$schema: https://m.canouil.dev/quarto-wizard/assets/schema/v2/extension-schema.json
+
+classes:
+  # --- Rosette badges (badge-ui.js): set on an H2 slide title ---
+  badge-important:
+    description: "Rosette badge on an H2 slide title marking the slide as important (coral). Several badges may be set on one title and stack side by side."
+  badge-practice:
+    description: "Rosette badge marking a practice / exercise slide (blue)."
+  badge-fyi:
+    description: "Rosette badge marking an FYI (for-your-information) slide (peach)."
+  badge-important-ja:
+    description: "Japanese variant of badge-important: the badge centre shows the Japanese word instead of the icon."
+  badge-practice-ja:
+    description: "Japanese variant of badge-practice."
+  badge-fyi-ja:
+    description: "Japanese variant of badge-fyi."
+
+  # --- Authoring inline / spans ---
+  en:
+    description: "English co-notation typography for a span placed beside Japanese text, e.g. `[overfitting]{.en}`. Use bold inside for spelled-out abbreviations."
+  hl:
+    description: "Inline highlight span (white-on-blue marker). Usually produced by the `==text==` shorthand (hl.lua) rather than written directly."
+  peek:
+    description: "On a cross-deck link, opens the target slide in a modal overlay, fully rendered, without navigating away. Inside the modal the student can page through that deck (arrows, slide list) and return to the linked slide; closing always lands back on the current slide. Give the target slide an id: `## Heading {#slide-id}`."
+
+  # --- Figures & image slides (Lua filters) ---
+  fig-cite:
+    description: "A sized image with a source-citation line; add a nested `::: {.cite}` for the credit. Attributes: src, height."
+  cite:
+    description: "The citation / credit line inside a `.fig-cite` block or a `.bg-cover` slide."
+  bg-cover:
+    description: "On an H2, makes a full-bleed background-image slide (the header is hidden). Attribute: src; add `::: {.cite}` for the credit."
+  fig:
+    description: "Wraps a computed figure (e.g. a code cell) to scale its output; revealjs otherwise drops out-width for these. Attribute: width."
+  plotly-iframe:
+    description: "Embeds a Plotly HTML export as a sized iframe. Attributes: src, width, height."
+
+  # --- Slide components (custom.css) ---
+  tweak:
+    description: "Hands-on 'change one line & see what happens' practice block; a two-column table or a list renders as auto-numbered row-bands with a coral accent."
+  prompt:
+    description: "A neutral rounded frame marking a paragraph as the exercise statement."
+  takeaway:
+    description: "A large, centered key-message box for the end of a slide; it stays in normal flow, so it never overlaps taller content. Add .dark for white text on a black fill. Attribute: title (takeaway.lua), a small tag on the frame's top-left shoulder."
+  caption-note:
+    description: "An annotation caption for whatever sits directly above it (a table, a figure, a code block). The chip shrinks to its content; the body may be a paragraph, several paragraphs, or a list. The chip and its lines are centered (a list inside stays left-aligned); add .left to keep chip and text at the left edge, in line with a table or code output above it, and for a several-sentence note that reads code or output line by line. (.center is still accepted and changes nothing.)"
+  table-compact:
+    description: "Wraps a small markdown table so it keeps its natural width and sits centered instead of stretching across the slide."
+  table-style:
+    description: "Wraps a markdown table to set its rules, header alignment and column widths per table (table-style.lua). Attributes: first-col-rule, col-rules, col-rule, row-rules, head-rule, head-align, rule-color, widths; an unset one keeps the theme default."
+  break-slide:
+    description: "On an H2, renders a section-divider slide; it also appears as a divider in the slide-list drawer."
+  break-title:
+    description: "Title-styling companion class for `.break-slide` section-divider slides."
+  break-subtitle:
+    description: "Optional subtitle under the `.break-title` of a `.break-slide`: a smaller gray line in a Mincho face, indented a little from the title's left edge. The slide-list drawer shows the title only."
+
+  # --- Mini slide (mini-slide.lua + custom.css) ---
+  mini-slide:
+    description: "A slide drawn inside a slide: a framed page (16:9 unless `ratio` says otherwise) for showing what a slide should look like, such as a sample of the slides students hand in, a before/after of a slide design, or a page of a report. Ordinary markdown goes inside (paragraphs, lists, tables, images, code). The page keeps its ratio and its text scales with the frame; content that does not fit is clipped, so check the render. Parts: `.mini-title`, `.mini-lead`, `.mini-row` holding `.mini-col` and `.mini-fig`, `[text]{.mini-chip}`, `.mini-foot`; add `.cover` for a title page. An image inside takes height=\"60%\" or width=\"40%\" as a share of the page (other units stop the render). A mini-slide cannot hold another one. Attributes: width, ratio, text, accent, label."
+  mini-title:
+    description: "Inside a `.mini-slide`: the title of the page, over a rule in the accent color. On a `.cover` page it is large, centered and has no rule."
+  mini-lead:
+    description: "Inside a `.mini-slide`: one key phrase on a tinted band across the page (a concept in one line)."
+  mini-row:
+    description: "Inside a `.mini-slide`: blocks side by side, centered in the height left under the title. Its children are `.mini-col` (they share the width) and `.mini-fig` (takes the width of its figure)."
+  mini-col:
+    description: "A text block of a `.mini-row`; the `.mini-col`s of a row share its width equally."
+  mini-fig:
+    description: "Inside a `.mini-slide` or a `.mini-row`: a centered figure block. Holds an image (size it with height=\"60%\", a share of the page) or a small diagram stacked from `[text]{.mini-chip}` spans and arrow characters, one per line."
+  mini-chip:
+    description: "A span inside a `.mini-slide`: a small labelled box on its own line, for diagrams built without an image. Add `.accent` for the accent color or `.warn` for red."
+  mini-foot:
+    description: "Inside a `.mini-slide`: the line in the bottom-right corner of the page (a presenter's name, a page number, a source)."
+  cover:
+    description: "On a `.mini-slide`: a title page. Everything is centered, the `.mini-title` is large and has no rule, and paragraphs are a blank line apart (join lines with a hard break)."
+
+  # --- Lecture index card grid (card-grid.lua + custom.css) ---
+  lectures:
+    description: "Wrapper for the auto-numbered lecture-index card grid on a course index page. The metadata key `lecture-index: cards | ruled | network` (once per course, in _metadata.yaml) selects the layout of every `.lectures`, on the index and the handouts page alike."
+  ruled:
+    description: "The ruled layout of `.lectures` (select it with `lecture-index: ruled`): heavy black rules and one accent colour (yellow; set another with the metadata key `ruled-accent: \"#rrggbb\"`), the title / search / PDF gate (or .idx-lead / backlink) as one framed bar, each category a framed box of numbered rows in two columns. Category colours are ignored. The page opens in reveal.js's scroll view and is laid out at the window's width (two columns, one below 800px) instead of scaling the 1280×720 slide."
+  network:
+    description: "The network layout of `.lectures` (select it with `lecture-index: network`): each numbered category is a column of round nodes, fully connected to the next column by lines that network-ui.js draws; `.app` items sit under a dashed rule. Hovering or keyboard-focusing a node fires it: the node, its edges and the nodes of the two neighbouring layers light up. Metadata keys tune the look: `network-accent` (node colour), `network-active` (hover colour), `network-line` (line colour), all `\"#rrggbb\"`; `network-line-width` (px, 0.25 to 6) and `network-node-size` (px, 24 to 72). `network-lines: attention` draws causal attention instead of full connections: each node joins every earlier node by a line weighted by a made-up attention weight, and hovering shows those weights (attention-ui.js). Category colours are ignored. The page opens in reveal.js's scroll view and puts each label under its node below 1120px and stacks the layers in one column below 720px."
+  output:
+    description: "On a `.sec` under the network layout, draws that category as the output layer: a larger node with its label underneath. Other layouts ignore it."
+  sec:
+    description: "A category header inside `.lectures`; pair it with the same `.catN` colour as its grid."
+  grid:
+    description: "A category's list of lecture links inside `.lectures`; combine with `.catN`, `.app`, or `.dl`."
+  cat1:
+    description: "Category colour 1 (blue). Put the same `.catN` on both the `.sec` header and its `.grid`."
+  cat2:
+    description: "Category colour 2 (green)."
+  cat3:
+    description: "Category colour 3 (amber)."
+  cat4:
+    description: "Category colour 4 (purple)."
+  cat5:
+    description: "Category colour 5 (pink)."
+  app:
+    description: "Un-numbered (◦) grid group for appendix / reference items."
+  dl:
+    description: "On a `.grid`, styles the links as PDF downloads (adds a PDF document icon); used on the handouts page."
+  pdf-gate:
+    description: "On an index link, a top-right gate that points to the handouts page. Rendered only when pdf/ next to the input file holds at least one PDF; otherwise card-grid.lua drops the link."
+
+attributes:
+  ".fig-cite":
+    src:
+      type: string
+      description: "Path to the image file."
+      completion:
+        type: file
+        extensions: ["png", "jpg", "jpeg", "gif", "webp", "svg"]
+    height:
+      type: string
+      description: "Rendered image height as a CSS size (e.g. '400px')."
+      examples: ["400px"]
+  ".bg-cover":
+    src:
+      type: string
+      description: "Path to the full-bleed background image."
+      completion:
+        type: file
+        extensions: ["png", "jpg", "jpeg", "gif", "webp", "svg"]
+  ".fig":
+    width:
+      type: string
+      description: "Target width for the scaled figure as a CSS size (e.g. '50%', '600px')."
+      examples: ["50%", "600px"]
+  ".plotly-iframe":
+    src:
+      type: string
+      description: "Path to the Plotly HTML export to embed."
+      completion:
+        type: file
+        extensions: ["html"]
+    width:
+      type: [string, number]
+      description: "Iframe width in pixels or a CSS size."
+      examples: [900]
+    height:
+      type: [string, number]
+      description: "Iframe height in pixels or a CSS size."
+      examples: [520]
+  ".takeaway":
+    title:
+      type: string
+      description: "A small tag on the frame's top-left shoulder, like the legend of a fieldset. Inline markdown: math, bold and links work. Pandoc reads backslash escapes in an attribute value first, so double the backslashes in math. A title that reads as a list or heading ('1. Step') stops the render; escape its marker ('1\\\\. Step')."
+      examples: ["In short"]
+  ".mini-slide":
+    width:
+      type: string
+      description: "Width of the frame as a CSS length (e.g. '60%', '640px'); the frame is centered. Without it the frame fills the enclosing block, such as a column."
+      examples: ["60%", "640px"]
+    ratio:
+      type: string
+      description: "Aspect ratio of the page as 'W:H'. Default '16:9'."
+      examples: ["4:3", "16:9", "210:297"]
+    text:
+      type: [string, number]
+      description: "Body text size in points of the page drawn, which is 540pt high like a PowerPoint slide. Default 24; the title and the other parts scale with it. Lower it when the content is clipped."
+      examples: [20]
+    accent:
+      type: string
+      description: "CSS color of the title rule, the `.mini-lead` band and `.mini-chip .accent`. Default '#2f6fb7'."
+      examples: ["#c0392b"]
+    label:
+      type: string
+      description: "A small tag in the top-right corner of the page (e.g. 'Sample', 'Before', 'After'). None by default."
+      examples: ["Sample"]
+  ".table-style":
+    first-col-rule:
+      type: string
+      description: "Width of the rule right of the first column as a CSS size (e.g. '3px'); 'none' removes it. Default 2px."
+      examples: ["3px", "none"]
+    col-rules:
+      type: string
+      description: "Other columns that get a vertical rule on their right edge: 'all' or a comma list such as '2,3'. Column 1 is governed by first-col-rule; the last column never gets one."
+      examples: ["all", "2,3"]
+    col-rule:
+      type: string
+      description: "Width of the col-rules rules as a CSS size. Default 1px."
+      examples: ["1px"]
+    row-rules:
+      type: string
+      description: "Width of the rules between body rows as a CSS size (e.g. '1px'); 'none' (the default) draws none."
+      examples: ["1px"]
+    head-rule:
+      type: string
+      description: "Width of the rule under the header row as a CSS size. Default 2px."
+      examples: ["3px"]
+    head-align:
+      type: string
+      enum: [left, center, right]
+      examples: [center]
+      description: "Alignment of the header cells only; body cells keep the column markers (|:--:|)."
+    rule-color:
+      type: string
+      description: "CSS color for every rule of this table (e.g. '#888'). Default: the theme's grays (#aaa vertical, #D3D3D3 horizontal)."
+      examples: ["#aaa"]
+    widths:
+      type: string
+      description: "Column widths: 'auto' lets the browser size every column by its content instead of the separator row's dash counts; a comma list such as 'auto,auto,45%,auto' fixes the listed columns to a share of the table width and leaves the rest automatic."
+      examples: ["auto", "auto,auto,45%,auto"]

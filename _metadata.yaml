@@ -1,0 +1,36 @@
+author: "rkskmt"
+# With fancy_lists, Pandoc reads "- (a) text" as a bullet holding a lettered
+# list: the bullet is left on a line of its own and "(a)" becomes "a.". The
+# decks use plain "1." lists only.
+from: markdown-fancy_lists
+format:
+  cleanslidekit-revealjs: default
+# Lets the qmd web editor follow the deck shown in its preview; does nothing
+# unless the deck is shown inside a frame (_extensions/rkskmt/qmd-web).
+revealjs-plugins:
+  - qmd-web
+# Editors (besides localhost) whose live preview may swap rebuilt slides into
+# these decks.
+qmdweb:
+  editors: ["https://editor.rkskmt.com"]
+# Extension-external filters (separate Quarto extensions, kept local):
+filters:
+  - d2
+  # names the qmd each deck was rendered from, for the qmd web live preview
+  - qmd-web
+# Quarto's built-in lightbox (1.4+, no extension needed): click any image to zoom
+lightbox: auto
+# d2 bakes a 100px margin into every SVG by default — far too much on a
+# 720px slide (shrinks the actual diagram). Keep just enough for sketch
+# strokes.
+d2:
+  pad: 16
+# Layout of the lecture index and handouts pages: cards, ruled or network.
+lecture-index: network
+# Look of the network layout: node, hover and line colours (hex), line width
+# (px, 0.25 to 6) and node size (px, 24 to 72).
+network-accent: "#0b5cab"
+network-active: "#e2731c"
+network-line: "#bcc5cf"
+network-line-width: 1
+network-node-size: 42

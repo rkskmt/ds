@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# Print rendered decks to pdf/<deck>.pdf with links to their public address.
+# Needs the theme repository cloned next to this one.
+set -euo pipefail
+cd "$(dirname "${BASH_SOURCE[0]}")/.."
+tool=../quarto-cleanslidekit-revealjs/tools/qmd2pdf
+base_url=https://rkskmt.github.io/ds/
+mkdir -p pdf _site/pdf
+
+if (( $# == 0 )); then
+  set -- *.qmd
+fi
+for deck in "$@"; do
+  name=$(basename "$deck" .qmd)
+  case "$name" in index|handouts) continue ;; esac
+  "$tool" "_site/$name.html" --no-render --base-url "$base_url" -o "pdf/$name.pdf"
+  cp "pdf/$name.pdf" _site/pdf/
+done

@@ -1,0 +1,234 @@
+---
+title: "単位をそろえる"
+subtitle: "特徴量を増やすときの注意点"
+---
+
+```{python}
+#| echo: false
+from tools.figures import *
+from tools.lecture import *
+
+bike = load("bike")
+rides = bike.rides.values.astype(float)
+ALL = ["temp", "dayoff", "clear", "humidity", "wind"]
+
+def error(columns, extra=None, **options):
+    X = bike[columns].values.astype(float)
+    if extra is not None:
+        X = np.c_[X, extra]
+    return np.mean([knn_error(X, rides, seed=s, **options) for s in range(5)])
+```
+
+## 湿度と風速も足せば、もっと当たる？
+
+- [気温・休日か・晴れか](knn.qmd#peek-errors){.peek}の3つで、予測のずれが小さくなった
+- 記録には、**湿度**と**風速**もある
+
+::: {.callout-important title="質問"}
+- 湿度と風速も足すと、予測のずれは小さくなるか
+- 休日のちがいを 10、天気のちがいを 5 とみなした。湿度のちがい 1% は、いくつとみなすか
+:::
+
+
+## 数字の差をそのまま足すと、悪くなった {#peek-raw}
+
+休日を 1、平日を 0 のように数字にして、差をそのまま足した結果
+
+```{python}
+#| echo: false
+#| fig-align: center
+three, five = error(ALL[:3]), error(ALL)
+errors(["temperature, day off, clear sky", "+ humidity, wind speed"], [three, five], highlight=["+ humidity, wind speed"], size=(9.5, 2.9))
+```
+
+::: {.callout-important title="質問"}
+手がかりを増やしたのに、なぜ悪くなったのか
+:::
+
+
+## 湿度の差が、ほかの差を隠してしまう {#peek-hidden}
+
+| | 気温 | 湿度 | 休日か | 差の合計 |
+|---|:--:|:--:|:--:|---|
+| **予測したい日** | 20 ℃ | 60% | 平日（0） | |
+| 日 ア | 20 ℃ | 62% | 休日（1） | 0 ＋ 2 ＋ 1 ＝ **3** |
+| 日 イ | 21 ℃ | 70% | 平日（0） | 1 ＋ 10 ＋ 0 ＝ **11** |
+
+- 湿度は 0〜100 の数字なので、差が 10 や 20 になる
+- 休日の差は、いちばん大きくても 1
+   - 貸出数には休日のほうがずっと効くのに、合計にはほとんど影響しない
+
+
+## ワークシート：差をそのまま足す {.badge-practice}
+
+[**ワークシート（A4・1枚）**](pdf/worksheet-knn-scale.pdf){target="_blank"}の問1
+
+- 6日分の差を足して、似ている順に3位までを選択
+- 選ばれた日に、休日が混ざっていないかを確認
+
+
+## 単位を変えただけで、似た日が変わる {#peek-unit}
+
+気温と湿度の2つで、予測したい日に近いほうを選ぶ
+
+| | 気温（℃） | 湿度 | 合計（℃で計算） | 気温（℉） | 合計（℉で計算） |
+|---|:--:|:--:|:--:|:--:|:--:|
+| **予測したい日** | 20 | 60% | | 68 | |
+| 日 ア | 25 | 60% | 5 ＋ 0 ＝ **5** | 77 | 9 ＋ 0 ＝ 9 |
+| 日 イ | 20 | 67% | 0 ＋ 7 ＝ 7 | 68 | 0 ＋ 7 ＝ **7** |
+
+::: {.takeaway}
+単位の決め方で答えが変わるのはおかしい。単位によらない「差の大きさ」が要る
+:::
+
+
+## 標準偏差（[Standard Deviation]{.en}） {#peek-std}
+
+- **標準偏差**：平均からのばらつきの大きさ
+
+```{python}
+#| echo: false
+#| fig-align: center
+fig, axes = plt.subplots(1, 2, figsize=(11.5, 3.9))
+for ax, name, label in zip(axes, ("temp", "humidity"), ("Temperature (°C)", "Humidity (%)")):
+    v = bike[name]
+    ax.hist(v, bins=24, color="#cfd8e3", edgecolor="white")
+    ax.axvline(v.mean(), color="black", linewidth=2)
+    ax.axvspan(v.mean() - v.std(), v.mean() + v.std(), color=LINE, alpha=0.2)
+    ax.set_title(f"mean {v.mean():.0f}, standard deviation {v.std():.0f}")
+    ax.set_xlabel(label)
+    ax.set_yticks([])
+    ax.spines["left"].set_visible(False)
+fig.tight_layout()
+plt.show()
+```
+
+::: {.caption-note}
+731日分　黒い線：平均　色をぬった所：平均 ± 標準偏差
+:::
+
+
+## 差を標準偏差で割る {#peek-scale}
+
+- 気温の差 9 ℃ は、ふだんのばらつき1つ分
+- 湿度の差 14% も、ふだんのばらつき1つ分
+
+| | 差 | 標準偏差 | 差 ÷ 標準偏差 |
+|---|:--:|:--:|:--:|
+| 気温 | 9 ℃ | 約 9 ℃ | **1** |
+| 湿度 | 14% | 約 14% | **1** |
+| 休日か | 1 | 約 0.5 | **2** |
+
+- ℃ や % の単位が消えて、同じ物差しで足せる
+
+
+## 標準化（[Standardization]{.en}） {#peek-standardize}
+
+$$\text{標準化した値}=\frac{\text{値}-\text{平均}}{\text{標準偏差}}$$
+
+- 先にすべての値を標準化しておけば、差をそのまま足してよい
+- 平均が 0、標準偏差が 1 にそろう
+- 偏差値も同じ仕組み（平均を 50、標準偏差を 10 にそろえた点数）
+
+
+## ワークシート：割ってから足す {.badge-practice}
+
+[**ワークシート（A4・1枚）**](pdf/worksheet-knn-scale.pdf){target="_blank"}の問2・問3
+
+- 差を標準偏差で割って、3位までを選び直し
+- 選ばれた日と予測が、どう変わったかを比較
+
+
+## 標準化すると、足した特徴量が生きる {#peek-after}
+
+```{python}
+#| echo: false
+#| fig-align: center
+errors(["3 features, as they are", "5 features, as they are", "3 features, standardized", "5 features, standardized"],
+       [three, five, error(ALL[:3], standardize=True), error(ALL, standardize=True)], highlight=["5 features, as they are"])
+```
+
+::: {.caption-note}
+3つ：気温・休日か・晴れか　5つ：さらに湿度と風速
+:::
+
+::: {.callout-note title="結果"}
+- 標準化すれば、特徴量を増やしても悪くならない
+- 湿度と風速を足した効果は小さい
+:::
+
+
+## 関係のない特徴量を足すと、また悪くなる {#peek-random}
+
+貸出数と関係のない、でたらめな数字の列を足した結果（すべて標準化）
+
+```{python}
+#| echo: false
+#| fig-align: center
+noise = np.random.default_rng(0).random((len(bike), 10))
+errors(["5 features", "+ 3 random columns", "+ 10 random columns"],
+       [error(ALL, extra=noise[:, :n], standardize=True) for n in (0, 3, 10)],
+       highlight=["+ 3 random columns", "+ 10 random columns"], size=(9.5, 3.4))
+```
+
+- k-NN は、どの特徴量も同じ重さで「ちがい」に足す
+   - 役に立たない特徴量のちがいで、似ていない日が選ばれる
+
+::: {.takeaway}
+特徴量は、多いほど良いわけではない
+:::
+
+
+## 決定木は、単位の影響を受けない
+
+- 決定木の質問は、1つの特徴量だけを見る
+   - 「気温は 20 ℃ 以上か」と「気温は 68 ℉ 以上か」は、同じ分け方
+- [質問を選ぶときに、良い特徴量だけを使う](decision-tree.qmd#peek-tree){.peek}
+
+| | k-NN | 決定木 |
+|---|---|---|
+| 単位をそろえる | 必要 | 不要 |
+| 特徴量の選び方 | すべてを同じ重さで足す | 分ける効果が大きいものを選ぶ |
+
+
+## まとめ
+
+- 単位の違う差をそのまま足すと、数字の大きい特徴量だけで決まってしまう
+- **標準化**：平均を 0、標準偏差を 1 にそろえること
+- 関係のない特徴量を足すと、k-NN の予測は悪くなる
+
+
+## （参考）Python で標準化する
+
+[bike.csv](data/bike.csv) を作業フォルダ（Python を実行するフォルダ）に置く。
+
+```{python}
+#| echo: true
+#| eval: false
+import pandas as pd    # pip install pandas
+
+bike = pd.read_csv("bike.csv")
+```
+
+```{python}
+#| echo: false
+import pandas as pd
+bike = pd.read_csv("data/bike.csv")
+```
+
+```{python}
+#| echo: true
+from sklearn.model_selection import KFold, cross_val_score    # pip install scikit-learn
+from sklearn.neighbors import KNeighborsRegressor
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+
+X = bike[["temp", "dayoff", "clear", "humidity", "wind"]]
+y = bike["rides"]
+knn = KNeighborsRegressor(n_neighbors=5, metric="manhattan")    # 差の絶対値を足す
+folds = KFold(5, shuffle=True, random_state=0)                  # 5つに分け、1つずつ採点に使う
+
+for name, model in [("raw", knn), ("standardized", make_pipeline(StandardScaler(), knn))]:
+    score = cross_val_score(model, X, y, cv=folds, scoring="neg_mean_absolute_error")
+    print(f"{name}: MAE {-score.mean():.0f}")
+```

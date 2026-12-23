@@ -1,0 +1,43 @@
+## データサイエンス
+
+[PDF](handouts.qmd){.pdf-gate title="印刷用 PDF"}
+
+<div id="lecture-search">
+  <input id="search-input" type="search" placeholder="全文検索 — どの回に出てきたか探せる（例：閾値、ジニ、過学習）" autocomplete="off">
+  <div id="search-results" class="search-ui-results"></div>
+</div>
+
+:::: {.lectures}
+
+### 線を引いて分ける {.sec .cat1}
+::: {.grid .cat1}
+- [閾値で分類する<br>（迷惑メール）](threshold.qmd)
+- [良い線とは何か<br>（腫瘍の検査）](metrics.qmd)
+:::
+
+### 決定木 {.sec .cat2}
+::: {.grid .cat2}
+- [いちばん良い線を探す<br>（ペンギン）](gini.qmd)
+- [決定木<br>（タイタニック号）](decision-tree.qmd)
+- [過学習<br>（東京の雨）](overfitting.qmd)
+:::
+
+### 数値を予測する {.sec .cat3}
+::: {.grid .cat3}
+- [似た日を探して予測する<br>（レンタル自転車）](knn.qmd)
+- [単位をそろえる<br>（レンタル自転車）](knn-scale.qmd)
+:::
+
+::::
+
+<script>
+document.addEventListener('keydown', function(e) {
+  if (e.target && /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return;
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowUp' || e.key === 'PageUp') {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+  }
+}, true);
+</script>
+
+<!-- 検索ボックスの動作は search-ui.js（全ページ共通、cleanslidekit 拡張が読み込む）が担う -->

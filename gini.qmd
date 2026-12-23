@@ -1,0 +1,251 @@
+---
+title: "いちばん良い線を探す"
+subtitle: "2つの特徴量とジニ不純度"
+---
+
+```{python}
+#| echo: false
+from tools.figures import *
+from tools.lecture import *
+
+penguin = load("sheet-penguin")
+length, depth = penguin.length.values, penguin.depth.values
+adelie = (penguin.species == "Adelie").values
+X, y = np.c_[length, depth], adelie.astype(int)
+NAMES = ("Adelie", "Chinstrap")
+
+def scatter(ax):
+    points(ax, length, depth, adelie, NAMES, marker="s")
+    ax.set_xlabel("Bill length (mm)")
+    ax.set_ylabel("Bill depth (mm)")
+    ax.set_xlim(31.5, 59)
+    ax.set_ylim(15.2, 21.8)
+    ax.grid(alpha=0.3)
+
+def sides(left):
+    return [(int(np.sum(y[s] == 1)), int(np.sum(y[s] == 0))) for s in (left, ~left)]
+```
+
+## 2種類のペンギン
+
+- 南極にすむ**アデリーペンギン**（[Adelie]{.en}）と**ヒゲペンギン**（[Chinstrap]{.en}）
+- くちばしの**長さ**（[bill length]{.en}）と**高さ**（付け根の厚み、[bill depth]{.en}）を測った100羽
+
+```{python}
+#| echo: false
+#| fig-align: center
+fig, ax = plt.subplots(figsize=(8.6, 4.4))
+scatter(ax)
+ax.legend(frameon=False, loc="upper right")
+fig.tight_layout()
+plt.show()
+```
+
+::: {.caption-note}
+出典：[Palmer Penguins](https://allisonhorst.github.io/palmerpenguins/)（Horst, Hill, Gorman, CC0）から無作為に各50羽
+:::
+
+
+## 特徴量が2つなら、線の引き方が2通りある {#peek-two-lines}
+
+```{python}
+#| echo: false
+#| fig-align: center
+fig, axes = plt.subplots(1, 2, figsize=(12, 4.4))
+for ax, title in zip(axes, ("Vertical line: length 42 mm", "Horizontal line: depth 18.5 mm")):
+    scatter(ax)
+    ax.set_title(title)
+axes[0].axvline(42, color=LINE, linewidth=3)
+axes[1].axhline(18.5, color=LINE, linewidth=3)
+axes[0].legend(frameon=False, loc="upper right")
+fig.tight_layout()
+plt.show()
+```
+
+::: {.callout-important title="質問"}
+- どちらの線のほうが、うまく分けているか
+- 「うまく分けている」とは、どうなっていることか
+:::
+
+
+## うまく分けた線の両側は、混ざっていない
+
+```{python}
+#| echo: false
+#| output: asis
+a, b = sides(length < 42)
+c, d = sides(depth >= 18.5)
+markdown_table(["線", "片側（アデリー・ヒゲ）", "反対側（アデリー・ヒゲ）"],
+               [["縦線 42 mm", f"左 {a[0]}・{a[1]}", f"右 {b[0]}・{b[1]}"], ["横線 18.5 mm", f"上 {c[0]}・{c[1]}", f"下 {d[0]}・{d[1]}"]])
+```
+
+- 縦線：左はほとんどアデリーで、右はほとんどヒゲ
+- 横線：上も下も、2種類が半分ずつくらい混ざったまま
+
+::: {.takeaway}
+「混ざり具合」を数にできれば、線の良し悪しを比べられる
+:::
+
+
+## ジニ不純度（[Gini Impurity]{.en}） {#peek-gini}
+
+混ざり具合を表す数
+
+$$\text{Gini}=1-(p_1^2+p_2^2)$$
+
+::: {.caption-note}
+$p_1,\ p_2$：それぞれの種類の割合
+:::
+
+| 10羽の内訳 | 計算 | ジニ不純度 |
+|---|---|:--:|
+| 10羽・0羽 | $1-(1^2+0^2)$ | **0** |
+| 8羽・2羽 | $1-(0.8^2+0.2^2)$ | **0.32** |
+| 5羽・5羽 | $1-(0.5^2+0.5^2)$ | **0.5** |
+
+
+## 0 なら混ざりなし、0.5 なら半々
+
+```{python}
+#| echo: false
+#| fig-align: center
+p = np.linspace(0, 1, 200)
+fig, ax = plt.subplots(figsize=(8, 3.9))
+ax.plot(p * 100, 2 * p * (1 - p), color="black", linewidth=2.5)
+for share, name in ((0, "one kind only"), (50, "half and half"), (80, "8 and 2"), (100, "one kind only")):
+    g = 2 * share / 100 * (1 - share / 100)
+    ax.plot(share, g, "o", color=LINE, markersize=10, zorder=3)
+    ax.annotate(f"{name}\n{g:.2f}", (share, g), textcoords="offset points", xytext={0: (-34, 6), 50: (0, 9), 80: (34, 4), 100: (34, 6)}[share], ha="center")
+ax.set_xlabel("Share of one kind (%)")
+ax.set_ylabel("Gini impurity")
+ax.set_ylim(0, 0.65)
+ax.set_xlim(-22, 122)
+ax.set_xticks(range(0, 101, 20))
+ax.grid(alpha=0.3)
+fig.tight_layout()
+plt.show()
+```
+
+
+## 両側のジニ不純度を1つにまとめる {#peek-weighted}
+
+縦線 42 mm の場合
+
+```{python}
+#| echo: false
+#| output: asis
+nl, nr = sum(a), sum(b)
+gl, gr = gini(*a), gini(*b)
+markdown_table(["", "アデリー", "ヒゲ", "羽数", "ジニ不純度"], [["左", *a, nl, f"{gl:.2f}"], ["右", *b, nr, f"{gr:.2f}"]])
+print()
+print(f"$$\\text{{加重平均}}=\\frac{{{nl}\\times {gl:.2f}+{nr}\\times {gr:.2f}}}{{100}}\\approx {round((nl * round(gl, 2) + nr * round(gr, 2)) / 100, 2):.2f}$$")
+```
+
+- **加重平均（[weighted average]{.en}）**：羽数の多い側を重く数える平均
+- 小さいほど、うまく分けている
+
+
+## ワークシート：線1本でペンギンを分ける {.badge-practice}
+
+[**ワークシート（A4・1枚）**](pdf/worksheet-gini.pdf){target="_blank"}
+
+1. 縦線を1本引き、加重平均を計算
+2. 横線を1本引き、加重平均を計算
+3. グループで、いちばん小さい加重平均を出した線を選択
+
+
+## 線の位置をすべて試す {#peek-search}
+
+```{python}
+#| echo: false
+#| fig-align: center
+fig, axes = plt.subplots(1, 2, figsize=(12, 4.2), sharey=True)
+best = []
+for f, (ax, name) in enumerate(zip(axes, ("Position of the vertical line: length (mm)", "Position of the horizontal line: depth (mm)"))):
+    v = np.unique(X[:, f])
+    t = (v[1:] + v[:-1]) / 2
+    ax.plot(t, [weighted_gini(X[:, f] < s, y) for s in t], "o-", color=NEGATIVE, markersize=3.5, linewidth=1.5)
+    g, _, s = best_split(X, y, [f])
+    best.append((g, s))
+    ax.plot(s, g, "o", color=LINE, markersize=12)
+    ax.annotate(f"{s:.2f} mm\n{g:.2f}", (s, g), textcoords="offset points", xytext=(12, -8), color=LINE, fontweight="bold", va="top")
+    ax.set_xlabel(name)
+    ax.grid(alpha=0.3)
+axes[0].set_ylabel("Weighted Gini impurity")
+axes[0].set_ylim(0, 0.55)
+fig.tight_layout()
+plt.show()
+```
+
+::: {.callout-note title="結果"}
+- 縦線には、加重平均がはっきり小さくなる位置がある
+- 横線は、どこに引いてもほとんど下がらない
+   - くちばしの高さの線だけでは、この2種類を見分けられない
+:::
+
+
+## いちばん良い線
+
+```{python}
+#| echo: false
+#| fig-align: center
+fig, ax = plt.subplots(figsize=(8.6, 4.6))
+scatter(ax)
+s = best[0][1]
+ax.axvspan(31.5, s, color=POSITIVE, alpha=0.1)
+ax.axvspan(s, 59, color=NEGATIVE, alpha=0.1)
+ax.axvline(s, color=LINE, linewidth=3)
+ax.legend(frameon=False, loc="upper right")
+fig.tight_layout()
+plt.show()
+```
+
+::: {.takeaway}
+すべての特徴量の、すべての位置を試して、加重平均がいちばん小さい線を選ぶ
+:::
+
+
+## まとめ
+
+- **ジニ不純度**：混ざり具合を表す数（0 は混ざりなし、0.5 は半々）
+- 線の良し悪しは、両側のジニ不純度の**加重平均**で比べる
+- すべての線を試せば、いちばん良い線が決まる
+   - どの特徴量が役に立つかも、同じ計算で分かる
+
+
+## （参考）Python で探す
+
+[sheet-penguin.csv](data/sheet-penguin.csv) を作業フォルダ（Python を実行するフォルダ）に置く。
+
+```{python}
+#| echo: true
+#| eval: false
+import pandas as pd    # pip install pandas
+
+penguin = pd.read_csv("sheet-penguin.csv")
+```
+
+```{python}
+#| echo: false
+import pandas as pd
+penguin = pd.read_csv("data/sheet-penguin.csv")
+```
+
+```{python}
+#| echo: true
+adelie = penguin["species"] == "Adelie"
+
+def gini(group):
+    """group：アデリーなら True の並び"""
+    p = group.mean()                      # アデリーの割合
+    return 1 - (p**2 + (1 - p)**2)
+
+for feature in ["length", "depth"]:
+    results = []
+    for line in sorted(penguin[feature].unique())[1:]:  # 最小値では片側が空になる
+        left = penguin[feature] < line
+        total = left.sum() * gini(adelie[left]) + (~left).sum() * gini(adelie[~left])
+        results.append((total / len(penguin), line))        # 加重平均と、線の位置
+    average, line = min(results)                        # 加重平均がいちばん小さい線
+    print(f"{feature}: line {line} mm, weighted Gini {average:.3f}")
+```

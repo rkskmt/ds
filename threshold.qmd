@@ -1,0 +1,251 @@
+---
+title: "閾値で分類する"
+subtitle: "迷惑メールを見分ける"
+---
+
+```{python}
+#| echo: false
+from tools.figures import *
+from tools.lecture import *
+
+mail = load("sheet-mail")
+EDGES = np.r_[np.arange(0, 1.01, 0.1), 1.1]
+TICKS = (np.arange(0, 1.01, 0.1), [f"{v:.1f}" for v in np.arange(0, 1.01, 0.1)])
+
+def mail_bars(line=None):
+    bars(mail.exclaim.clip(upper=1.05), mail.spam, EDGES, '"!" per 100 characters (last bar: 1.0 or more)',
+         ("spam", "normal"), line=line, ticks=TICKS)
+```
+
+## どちらが迷惑メール？
+
+::: {.columns}
+::: {.column width="50%"}
+::: {.prompt}
+**当選のお知らせ!!!**
+
+おめでとうございます!!
+今すぐ下のリンクから受け取ってください!!!
+:::
+:::
+::: {.column width="50%"}
+::: {.prompt}
+**明日の打ち合わせ**
+
+会議室が変わりました。
+10時に3階の会議室へお願いします。
+:::
+:::
+:::
+
+::: {.callout-important title="質問"}
+- どちらが迷惑メールか
+- 文面のどこを見て、そう判断したか
+:::
+
+
+## 分類（[Classification]{.en}）
+
+- **分類**：データを、決まったグループのどれかに振り分けること
+- **クラス（[class]{.en}）**：振り分け先のグループ
+- クラスが2つなら**2クラス分類（[2-class classification]{.en}）**
+
+| 分けるもの | クラス |
+|---|---|
+| メール | 迷惑 ／ 普通 |
+| 検査の画像 | 病気 ／ 病気ではない |
+| 工場の部品 | 不良品 ／ 合格品 |
+
+
+## 「!」の個数を数える
+
+- **特徴量（[feature]{.en}）**：判断の手がかりになる測定値
+- 今回の特徴量：**100文字あたりの「!」の個数**
+   - 長いメールほど「!」も増えるので、文字数でそろえる
+
+| メール | 文字数 | 「!」 | 100文字あたり |
+|---|:--:|:--:|:--:|
+| 当選のお知らせ | 44 | 8 | 18.2 |
+| 長い事務連絡 | 1,000 | 2 | 0.2 |
+
+::: {.caption-note}
+個数を文字数で割って、100を掛けた値（長い事務連絡は説明用の例）
+:::
+
+
+## 実際のメール100通 {#peek-mail}
+
+```{python}
+#| echo: false
+#| fig-align: center
+mail_bars()
+```
+
+::: {.callout-note title="結果"}
+- 迷惑メールのほうが「!」が多い傾向がある
+- 「!」がほとんどない迷惑メールも、「!」を使う普通のメールもある
+:::
+
+::: {.caption-note}
+出典：[Spambase](https://archive.ics.uci.edu/dataset/94/spambase)（UCI Machine Learning Repository, CC BY 4.0）から無作為に100通
+:::
+
+
+## 閾値（[Threshold]{.en}） {#peek-threshold}
+
+```{python}
+#| echo: false
+#| fig-align: center
+mail_bars(0.5)
+```
+
+- **閾値**：判定を切り替える境目の値
+- 上の図の判定：「!」が 0.5 個以上なら迷惑、0.5 個未満なら普通
+
+
+## 判定の結果は4つのパターン {#peek-four}
+
+| 実際 | 判定 | 名前 | |
+|:--:|:--:|:--:|---|
+| 迷惑 | 迷惑 | **TP** | 正しく止めた |
+| 普通 | 迷惑 | **FP** | 普通のメールを止めてしまった |
+| 迷惑 | 普通 | **FN** | 迷惑メールを見逃した |
+| 普通 | 普通 | **TN** | 正しく通した |
+
+
+## TP・FP・FN・TN の読み方
+
+```{.d2 sketch="true" width="78%"}
+direction: right
+J: "判定" { style.fill: "#e1f5ff" }
+P: "Positive\n（迷惑）" { style.fill: "#fff4e1" }
+N: "Negative\n（普通）" { style.fill: "#fff4e1" }
+TP: "TP" { style.fill: "#d5f5e3" }
+FP: "FP" { style.fill: "#f5b7b1" }
+TN: "TN" { style.fill: "#d5f5e3" }
+FN: "FN" { style.fill: "#f5b7b1" }
+J -> P
+J -> N
+P -> TP: 当たり
+P -> FP: はずれ
+N -> TN: 当たり
+N -> FN: はずれ
+```
+
+- 右の文字（**P / N**）：判定の結果
+   - 見つけたいほうを Positive（陽性）とする
+- 左の文字（**T / F**）：その判定が当たったか
+
+
+## 混同行列（[Confusion Matrix]{.en}） {#peek-matrix}
+
+閾値 0.5 で100通を判定した結果
+
+```{python}
+#| echo: false
+#| output: asis
+TP, FN, FP, TN = counts(mail.exclaim >= 0.5, mail.spam)
+markdown_table(["", "実際は迷惑", "実際は普通"],
+               [["**迷惑と判定**", f"**TP** {TP}", f"**FP** {FP}"], ["**普通と判定**", f"**FN** {FN}", f"**TN** {TN}"]])
+```
+
+- **混同行列**：4つのパターンの数を並べた表
+
+::: {.callout-important title="質問"}
+間違いが多いのは FP と FN のどちらか。線をどちらに動かせば減るか
+:::
+
+
+## ワークシート：自分の線で100通を判定する {.badge-practice}
+
+[**ワークシート（A4・1枚）**](pdf/worksheet-threshold.pdf){target="_blank"}
+
+1. グラフを見て、閾値を1つ決定
+2. 100通を判定して、TP・FP・FN・TN を集計
+3. 4人の閾値と間違いの数を比較
+
+
+## 線を動かすと、間違いの中身が変わる {#peek-move-line}
+
+```{python}
+#| echo: false
+#| fig-align: center
+lines = np.arange(0.02, 1.001, 0.02).round(2)
+result = np.array([counts(mail.exclaim >= t, mail.spam) for t in lines])
+FN_, FP_ = result[:, 1], result[:, 2]
+fig, ax = plt.subplots(figsize=(10, 4.4))
+ax.plot(lines, FN_ + FP_, color="black", linewidth=3, label="all errors")
+ax.plot(lines, FN_, color=POSITIVE, linewidth=2.2, label="FN (missed spam)")
+ax.plot(lines, FP_, color=NEGATIVE, linewidth=2.2, label="FP (stopped normal mail)")
+ax.set_xlabel('Threshold ("!" per 100 characters)')
+ax.set_ylabel("Mails")
+ax.set_ylim(0)
+ax.grid(alpha=0.3)
+ax.legend(frameon=False)
+fig.tight_layout()
+plt.show()
+```
+
+::: {.callout-note title="結果"}
+- 閾値を下げると FN が減り、FP が増える
+- 閾値を上げると FP が減り、FN が増える
+- 両方を 0 にする閾値はない
+:::
+
+
+## 間違いの数が同じ2つの線
+
+```{python}
+#| echo: false
+#| output: asis
+rows = []
+for t in (0.05, 0.4):
+    TP, FN, FP, TN = counts(mail.exclaim >= t, mail.spam)
+    rows.append([f"**{t}**", FP, FN, f"**{FP + FN}**"])
+assert rows[0][3] == rows[1][3]
+markdown_table(["閾値", "FP（普通を止めた）", "FN（迷惑を見逃した）", "間違いの合計"], rows)
+```
+
+::: {.callout-important title="質問"}
+自分のメールに使うなら、どちらの線がよいか。その理由は何か
+:::
+
+
+## まとめ
+
+- **分類**：データを決まったグループに振り分けること
+- **閾値**：判定を切り替える境目の値
+- 判定の結果は **TP・FP・FN・TN** の4つ
+   - 間違いは2種類（止めすぎの FP と、見逃しの FN）
+- 閾値を動かすと、片方の間違いが減って、もう片方が増える
+
+
+## （参考）Python で数える
+
+[sheet-mail.csv](data/sheet-mail.csv) を作業フォルダ（Python を実行するフォルダ）に置く。
+
+```{python}
+#| echo: true
+#| eval: false
+import pandas as pd    # pip install pandas
+
+mail = pd.read_csv("sheet-mail.csv")    # exclaim：「!」の個数、spam：1 = 迷惑、0 = 普通
+```
+
+```{python}
+#| echo: false
+import pandas as pd
+mail = pd.read_csv("data/sheet-mail.csv")
+```
+
+```{python}
+#| echo: true
+threshold = 0.5
+judged = mail["exclaim"] >= threshold    # 迷惑と判定したメールが True
+spam = mail["spam"] == 1                 # 実際に迷惑メールなら True
+
+print("TP", (judged & spam).sum())
+print("FP", (judged & ~spam).sum())
+print("FN", (~judged & spam).sum())
+print("TN", (~judged & ~spam).sum())
+```

@@ -1,0 +1,33 @@
+## Handouts
+
+[← Lectures](index.qmd){.backlink}
+
+::: {.idx-lead}
+ワークシートは A4・白黒で印刷する。番号は講義一覧と対応。
+:::
+
+:::: {.lectures}
+
+### ワークシート [A4]{.sub} {.sec .cat1}
+::: {.grid .cat1 .dl}
+- [迷惑メールを「!」の多さで見分ける（1枚）](pdf/worksheet-threshold.pdf){target="_blank"}
+- [検査の線をどこに引くか（1枚）](pdf/worksheet-metrics.pdf){target="_blank"}
+- [線1本でペンギンを分ける（1枚）](pdf/worksheet-gini.pdf){target="_blank"}
+- [質問を重ねて、生存者を見分ける（2枚）](pdf/worksheet-decision-tree.pdf){target="_blank"}
+- [2024年の天気で作り、2025年の天気で試す（2枚）](pdf/worksheet-overfitting.pdf){target="_blank"}
+- [似た日を探して、貸出数を予測する（2枚）](pdf/worksheet-knn.pdf){target="_blank"}
+- [単位をそろえて「似た日」を選び直す（1枚）](pdf/worksheet-knn-scale.pdf){target="_blank"}
+:::
+
+### スライド {.sec}
+::: {.grid .app .dl}
+- [閾値で分類する](pdf/threshold.pdf){target="_blank"}
+- [良い線とは何か](pdf/metrics.pdf){target="_blank"}
+- [いちばん良い線を探す](pdf/gini.pdf){target="_blank"}
+- [決定木](pdf/decision-tree.pdf){target="_blank"}
+- [過学習](pdf/overfitting.pdf){target="_blank"}
+- [似た日を探して予測する](pdf/knn.pdf){target="_blank"}
+- [単位をそろえる](pdf/knn-scale.pdf){target="_blank"}
+:::
+
+::::
