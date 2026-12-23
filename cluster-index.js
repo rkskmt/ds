@@ -11,7 +11,7 @@
 (function () {
   'use strict';
 
-  var PLOT = '(min-width: 720px)';   // a narrower window (a phone) gets the list
+  var PLOT = '(min-width: 720px)';   // a narrower window (a phone) gets the cards
   var SIDE_BY_SIDE = 215;     // width a cluster needs in a single row, labels wrapped
   var COLUMN = 300;           // width of a cluster once there are several rows
   var GAP = 24;               // between two lectures of a cluster, at least
@@ -41,6 +41,34 @@
 
   function clamp(value, low, high) { return Math.max(low, Math.min(high, value)); }
 
+  // The normal cloud all dots come from: distance and angle from the center.
+  function cloud(next) {      // Box-Muller
+    return { r: Math.sqrt(-2 * Math.log(1 - next())), angle: 2 * Math.PI * next() };
+  }
+
+  // "title<br>（subject）" in index.qmd: the subject becomes a line of its own
+  // without the brackets.
+  function splitTopic(item) {
+    var br = item.querySelector('br');
+    if (!br) return;
+    var topic = document.createElement('span');
+    topic.className = 'topic';
+    topic.textContent = item.textContent.slice(br.previousSibling.textContent.length).trim().replace(/^（(.+)）$/, '$1');
+    var title = document.createElement('span');
+    title.append(br.previousSibling, topic);
+    item.replaceChildren(title);
+  }
+
+  // Dots on the band of a card in the list.
+  function bandDots(name, i) {
+    var svg = el('svg', { 'class': 'band-dots', viewBox: '0 0 150 46', preserveAspectRatio: 'xMaxYMid slice', 'aria-hidden': 'true' }, name);
+    var next = random(i + 11);
+    for (var k = 0; k < 34; k++) {
+      var p = cloud(next);
+      el('circle', { cx: (92 + p.r * Math.cos(p.angle) * 27).toFixed(1), cy: (23 + p.r * Math.sin(p.angle) * 12).toFixed(1), r: 2.6 }, svg);
+    }
+  }
+
   function setUp(root) {
     var clusters = Array.prototype.filter.call(root.querySelectorAll(':scope > .lec-group'), function (group) {
       return !group.querySelector('.grid.app');
@@ -48,8 +76,13 @@
       var cluster = { name: group.querySelector('.sec'), items: Array.prototype.slice.call(group.querySelectorAll('.grid li > a')),
                       color: 'var(--c' + (i % COLORS + 1) + ')' };
       cluster.name.classList.add('cluster-name');
-      cluster.items.forEach(function (item) { item.classList.add('cluster-item'); });
+      cluster.items.forEach(function (item) {
+        item.classList.add('cluster-item');
+        splitTopic(item);
+      });
+      group.classList.add('cluster-card');
       group.style.setProperty('--c', cluster.color);
+      bandDots(cluster.name, i);
       return cluster;
     });
     var svg = el('svg', { 'class': 'cluster-plot', 'aria-hidden': 'true' });
@@ -146,10 +179,9 @@
         var tilt = c.tilt * Math.PI / 180;
         var count = Math.round(clamp(c.rx * c.ry / 300, 50, DOTS));
         for (var made = 0, tries = 0; made < count && tries < count * 40; tries++) {
-          var r = Math.sqrt(-2 * Math.log(1 - next()));      // Box-Muller: a normal cloud
-          var angle = 2 * Math.PI * next();
-          var u = r * Math.cos(angle) * c.rx * 0.48;
-          var v = r * Math.sin(angle) * c.ry * 0.48;
+          var p = cloud(next);
+          var u = p.r * Math.cos(p.angle) * c.rx * 0.48;
+          var v = p.r * Math.sin(p.angle) * c.ry * 0.48;
           var x = c.x + u * Math.cos(tilt) - v * Math.sin(tilt);
           var y = c.y + u * Math.sin(tilt) + v * Math.cos(tilt);
           var free = x > 8 && x < width - 8 && y > 8 && y < height - 8 && !taken.some(function (b) {
@@ -200,6 +232,11 @@
       if (!root.classList.contains('cluster-on')) return;
       root.classList.remove('cluster-on', 'compact');
       root.style.paddingTop = '';
+      clusters.forEach(function (c) {     // the coordinates of the plot
+        c.items.concat(c.name).forEach(function (node) {
+          ['left', 'top', '--item-max'].forEach(function (key) { node.style.removeProperty(key); });
+        });
+      });
       forget();
       focus(null);
       drawnFor = '';
