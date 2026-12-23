@@ -1,0 +1,231 @@
+---
+title: "全員でランダムフォレスト"
+subtitle: "たくさんの木の平均"
+---
+
+```{python}
+#| echo: false
+import json
+from tools.figures import *
+from tools.lecture import *
+
+days, asked = forest_days()
+actual = asked.rides.values.astype(float)
+results = json.load(open("data/bike-results.json"))
+grid = np.linspace(-5, 34, 400)
+
+def stump(number):
+    """The best single cut on worksheet `number`."""
+    d = draw_sheet(days, number)
+    return grow_mean(d.temp.values[:, None], d.rides.values.astype(float), 1, min_leaf=3)
+
+stumps = [stump(k) for k in range(1, 41)]
+votes = np.array([staircase(s, asked.temp) for s in stumps])
+```
+
+## 1本の木は、データが少し変わると形が変わる {#peek-unstable}
+
+```{python}
+#| echo: false
+#| fig-align: center
+fig, axes = plt.subplots(1, 3, figsize=(13, 4.3), sharey=True)
+for k, ax in enumerate(axes, 1):
+    d = draw_sheet(days, k)
+    ax.scatter(d.temp, d.rides, s=26, color=NEGATIVE)
+    ax.plot(grid, staircase(stumps[k - 1], grid), color=LINE, linewidth=3.5)
+    ax.set_title(f"30 days drawn at random, no. {k}")
+    ax.set_xlabel("Mean temperature (°C)")
+    ax.grid(alpha=0.3)
+axes[0].set_ylabel("Rentals")
+axes[0].set_ylim(0, 3500)
+fig.tight_layout()
+plt.show()
+```
+
+::: {.callout-important title="質問"}
+同じ自転車の記録から選んだ30日なのに、木が違う。どの木を信じればよいか
+:::
+
+
+## 選ばずに、平均する {#peek-average}
+
+実際の貸出数が 1000 台の日を、4本の木が予測したとき
+
+| | 木1 | 木2 | 木3 | 木4 | 平均 |
+|---|:--:|:--:|:--:|:--:|:--:|
+| 予測 | 700 | 900 | 1200 | 1400 | **1050** |
+| ずれ | −300 | −100 | ＋200 | ＋400 | **＋50** |
+
+- 多すぎる予測と少なすぎる予測が、打ち消し合う
+
+
+## 平均の二乗誤差は、二乗誤差の平均を上回らない {#peek-guarantee}
+
+同じ4本の木で計算すると
+
+| | 計算 | 値 |
+|---|---|:--:|
+| 二乗誤差の平均 | (90000 ＋ 10000 ＋ 40000 ＋ 160000) ÷ 4 | **75000** |
+| 平均した予測の二乗誤差 | 50 × 50 | **2500** |
+
+::: {.takeaway}
+どんな予測の集まりでも、平均した予測の二乗誤差は、個々の二乗誤差の平均以下になる
+:::
+
+- どの木が当たるかを**前もって選べなくても**、平均すればよい
+- 全部の木が同じ方向にはずれているときは、平均しても直らない
+
+
+## 1人ずつ違うデータを配る {#peek-bootstrap}
+
+- **ブートストラップ（[bootstrap]{.en}）**：元のデータから、くじ引きでデータを選び直すこと
+   - 選んだ日は、くじの箱に戻してから次を引く
+   - 同じ日が2回選ばれることもある
+- 1つの記録から、少しずつ違うデータをいくつでも作れる
+
+
+## ワークシート：全員で森になる {.badge-practice}
+
+[**ワークシート（A4・1人1枚、全部違う紙）**](pdf/worksheet-random-forest.pdf){target="_blank"}
+
+1. 自分の30日に縦線を1本引き、左右の平均を計算
+2. 5日分の貸出数を予測
+3. グループの平均と、クラス全体の平均を計算
+
+
+## 答え合わせ {#peek-answers}
+
+```{python}
+#| echo: false
+#| output: asis
+markdown_table(["", *[f"{n}（{t:.1f} ℃）" for n, t in zip("ABCDE", asked.temp)]], [["**実際**", *[f"**{v:.0f}**" for v in actual]], ["休日か", *["休日" if d else "平日" for d in asked.dayoff]]])
+```
+
+::: {.callout-important title="質問"}
+- クラスの平均より当たった人は、何人いるか
+- クラスの平均でも、大きくはずれた日はどれか。なぜか
+:::
+
+
+## 40枚の紙に、機械が線を引いた場合 {#peek-class}
+
+```{python}
+#| echo: false
+#| fig-align: center
+fig, ax = plt.subplots(figsize=(9.6, 4.6))
+for s in stumps:
+    ax.plot(grid, staircase(s, grid), color=GRAY, linewidth=0.8, alpha=0.6)
+ax.plot(grid, np.mean([staircase(s, grid) for s in stumps], axis=0), color=POSITIVE, linewidth=4, label="mean of the 40 trees")
+ax.plot(asked.temp, actual, "*", color="black", markersize=15, label="the five days")
+ax.plot([], [], color=GRAY, label="one tree")
+ax.set_xlabel("Mean temperature (°C)")
+ax.set_ylabel("Rentals")
+ax.set_ylim(0, 2600)
+ax.grid(alpha=0.3)
+ax.legend(frameon=False, loc="upper left")
+fig.tight_layout()
+plt.show()
+```
+
+::: {.callout-note title="結果"}
+- 1本ずつは段が1つの階段でも、平均するとなめらかな曲線になる
+- 休日のEは、気温だけの木をいくら平均しても当たらない
+:::
+
+
+## ランダムフォレスト（[Random Forest]{.en}） {#peek-forest}
+
+- **ランダムフォレスト**：少しずつ違う木をたくさん作り、その平均を予測とする方法
+
+1. ブートストラップで、木の数だけデータを作る
+2. それぞれのデータで、深い木を作る
+   - 質問のたびに、**使える特徴量もくじ引きで絞る**
+3. 予測するときは、すべての木の答えを平均する
+
+- 分類に使うときは、平均の代わりに多数決をとる
+
+
+## 特徴量もくじ引きで絞る理由
+
+- 全部の特徴量を使えると、どの木も同じ質問から始まる
+   - 似た木ばかりになり、同じ方向にはずれる
+   - 平均しても、はずれが打ち消し合わない
+- 使える特徴量を絞ると、木どうしの違いが大きくなる
+
+::: {.takeaway}
+違う意見の持ち主を集めるから、平均に意味がある
+:::
+
+
+## 木を増やすと、ずれが小さくなる {#peek-trees}
+
+```{python}
+#| echo: false
+#| fig-align: center
+n = [int(k) for k in results["trees"]]
+fig, ax = plt.subplots(figsize=(8.8, 4.1))
+ax.plot(n, list(results["trees"].values()), "o-", color=NEGATIVE, linewidth=2.4)
+ax.set_xscale("log")
+ax.set_xticks(n, n)
+ax.minorticks_off()
+ax.set_xlabel("Number of trees")
+ax.set_ylabel("Mean absolute error (rentals)")
+ax.grid(alpha=0.3)
+fig.tight_layout()
+plt.show()
+```
+
+::: {.caption-note}
+気温・休日か・晴れか・湿度・風速の5つを使い、学習に使っていない日で採点
+:::
+
+- 木の**深さ**と違い、[増やすほど新しいデータのずれが大きくなること](overfitting.qmd#peek-curve){.peek}はない
+- ある本数から先は、ほとんど変わらない
+
+
+## まとめ
+
+- 1本の木は、データが少し変わるだけで形が変わる
+- 平均した予測の二乗誤差は、個々の二乗誤差の平均以下になる
+- **ブートストラップ**：くじ引きでデータを選び直すこと
+- **ランダムフォレスト**：データと特徴量をくじ引きで変えた木をたくさん作り、平均する方法
+
+
+## （参考）Python で森を作る
+
+[bike.csv](data/bike.csv) を作業フォルダ（Python を実行するフォルダ）に置く。
+
+```{python}
+#| echo: true
+#| eval: false
+import pandas as pd    # pip install pandas
+
+bike = pd.read_csv("bike.csv")
+```
+
+```{python}
+#| echo: false
+import pandas as pd
+bike = pd.read_csv("data/bike.csv")
+```
+
+```{python}
+#| echo: true
+from sklearn.model_selection import train_test_split    # pip install scikit-learn
+from sklearn.tree import DecisionTreeRegressor
+
+features = ["temp", "dayoff", "clear", "humidity", "wind"]
+train, test = train_test_split(bike, test_size=0.2, random_state=0)
+
+total = 0
+for k in range(100):
+    # 日をくじ引きで選び直す（同じ日も出る）
+    drawn = train.sample(len(train), replace=True, random_state=k)
+    # 質問のたびに、使える特徴量も半分に絞る
+    tree = DecisionTreeRegressor(max_features=0.5, random_state=k)
+    tree.fit(drawn[features], drawn["rides"])
+    total = total + tree.predict(test[features])
+    if k in (0, 9, 99):
+        error = (total / (k + 1) - test["rides"]).abs().mean()
+        print(f"{k + 1:3d} trees: mean absolute error {error:.0f}")
+```

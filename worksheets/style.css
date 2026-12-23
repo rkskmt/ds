@@ -37,4 +37,7 @@ figure svg { display: block; margin: 0 auto; }
 .days table { width: 100%; font-size: 8.2pt; line-height: 1.18; margin: 0; }
 .days td, .days th { padding: 0.22mm 0.8mm; }
 .days tr.rule td { border-bottom-width: 1.4pt; }
+.trees { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm 4mm; margin: 2mm 0; }
+.trees figure { margin: 0; }
+.wide-first table th:first-child { width: 27mm; }
 .side { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm; align-items: start; }

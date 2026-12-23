@@ -1,0 +1,194 @@
+---
+title: "データから予測する"
+subtitle: "人間の予想と、機械の予想"
+---
+
+```{python}
+#| echo: false
+import json
+from tools.figures import *
+from tools.lecture import *
+
+house = load("house")
+sheet = load("sheet-house")
+asked, known = sheet[sheet.known == 0], sheet[sheet.known == 1]
+machine = json.load(open("data/house-results.json"))
+```
+
+## この家はいくら？
+
+- 台湾・新北市の住宅
+- 分かっているのは3つ
+
+| 駅までの距離 | 築年数 | 歩いて行けるコンビニ |
+|:--:|:--:|:--:|
+| 319 m | 13.6 年 | 6 軒 |
+
+::: {.callout-important title="質問"}
+- 1坪あたりいくらか、予想できるか
+- 予想するには、あと何が必要か
+:::
+
+
+## ほかの家の価格を見れば、見当がつく
+
+```{python}
+#| echo: false
+#| output: asis
+near = known.assign(gap=(known.station - 319).abs()).sort_values("gap", kind="stable")[:5].sort_values("station")
+markdown_table(["駅まで (m)", "築年数", "コンビニ", "価格（万台湾ドル／坪）"], [[r.station, f"{r.age:g}", r.shops, f"**{r.price:.1f}**"] for r in near.itertuples()])
+```
+
+::: {.caption-note}
+距離の近い5件　出典：[Real Estate Valuation](https://archive.ics.uci.edu/dataset/477/real+estate+valuation+data+set)（Yeh, UCI Machine Learning Repository, CC BY 4.0）
+:::
+
+- **データ**：過去の記録
+- 記録があれば、見たことのない家の価格も予想できる
+
+
+## ワークシート：10件の価格を予想する {.badge-practice}
+
+[**ワークシート（A4・2枚）**](pdf/worksheet-introduction.pdf){target="_blank"}
+
+1. 100件の記録を見て、10件の価格を予想
+2. 予想のしかたを記述
+
+
+## 答え合わせ {#peek-answers}
+
+```{python}
+#| echo: false
+#| output: asis
+markdown_table(["", "駅まで (m)", "築年数", "コンビニ", "実際の価格"], [[f"**{r.no:.0f}**", f"{r.station:,}", f"{r.age:g}", r.shops, f"**{r.price:.1f}**"] for r in asked.itertuples()])
+```
+
+- **誤差（[error]{.en}）**：予想と実際の差
+
+
+## 予想のしかたは、大きく3つ {#peek-three-ways}
+
+```{python}
+#| echo: false
+#| fig-align: center
+fig, axes = plt.subplots(1, 3, figsize=(13, 4.2), sharey=True)
+x, y = known.station.values / 1000, known.price.values
+grid = np.linspace(0.02, 6.5, 300)
+for ax, title in zip(axes, ("Look for similar houses", "Read the overall trend", "Split by a question")):
+    ax.scatter(x, y, s=16, facecolor="white", edgecolor=NEGATIVE)
+    ax.set_title(title)
+    ax.set_xlabel("Distance to the station (km)")
+    ax.grid(alpha=0.3)
+i = np.argsort(np.abs(x - 1.4), kind="stable")[:7]
+axes[0].scatter(x[i], y[i], s=42, color=POSITIVE)
+axes[0].plot(1.4, y[i].mean(), "*", color=LINE, markersize=18)
+a, b = np.polyfit(np.log(x), y, 1)
+axes[1].plot(grid, a * np.log(grid) + b, color=LINE, linewidth=3)
+g, _, t = best_cut(x[:, None], y)
+axes[2].plot([0, t, t, 6.5], [y[x < t].mean()] * 2 + [y[x >= t].mean()] * 2, color=LINE, linewidth=3)
+axes[0].set_ylabel("Price per tsubo")
+fig.tight_layout()
+plt.show()
+```
+
+- 似た家を探して、その価格をまねる
+- 「駅から遠いほど安い」のような全体の傾向を使う
+- 「駅から近いか遠いか」で分けて、それぞれの相場を答える
+
+
+## 機械の予想 {#peek-machine}
+
+```{python}
+#| echo: false
+#| output: asis
+guess = machine["guess"]
+markdown_table(["", *[f"{r.no:.0f}" for r in asked.itertuples()], "誤差の平均"],
+               [["**実際**", *[f"{p:.1f}" for p in asked.price], ""], ["**機械**", *[f"{p:.1f}" for p in guess], f"**{machine['error']}**"]])
+```
+
+```{python}
+#| echo: false
+#| output: asis
+print(f"- 機械が使ったのは、10件を除いた{machine['learned_from']}件の、同じ3つの手がかりと価格だけ")
+print(f"- どの家にも{machine['learned_from']}件の平均を答えた場合、誤差の平均は {machine['mean_only']}")
+```
+
+::: {.callout-important title="質問"}
+自分の誤差の平均は、機械より小さかったか
+:::
+
+
+## 機械学習（[Machine Learning]{.en}） {#peek-ml}
+
+- **機械学習**：予測の規則を、人が書く代わりにデータから作ること
+
+| | 規則を作るもの | 例 |
+|---|---|---|
+| 人が書く | 経験と知識 | 「駅から 500 m 以内なら 45」と決める |
+| **機械学習** | **データ** | 404件の記録から、いちばん誤差の小さい規則を探す |
+
+- 良い規則かどうかは、**使っていない10件**で確かめる
+
+
+## データサイエンス（[Data Science]{.en}）
+
+- **データサイエンス**：データから、判断に役立つことを引き出すこと
+
+| 問い | データ | 判断 |
+|---|---|---|
+| このメールは迷惑メールか | 過去のメール | 届けるか、止めるか |
+| 明日は何台借りられるか | 天気と貸出の記録 | 何台用意するか |
+| 来週は何個売れるか | 過去の売上 | 何個焼くか |
+
+
+## 予測は、必ずはずれる
+
+- 同じ条件の家でも、価格は違う
+   - 記録にない事情がある（日当たり、間取り、売り急ぎ）
+- 大事なのは、はずれないことではなく、**どのくらいはずれるかを知っていること**
+
+::: {.takeaway}
+予測には、誤差の大きさを添える
+:::
+
+
+## まとめ
+
+- **データ**：過去の記録
+- **機械学習**：予測の規則をデータから作ること
+- **データサイエンス**：データから、判断に役立つことを引き出すこと
+- 予測の良し悪しは、作るときに使っていないデータでの**誤差**で測る
+
+
+## （参考）Python で予想する
+
+[sheet-house.csv](data/sheet-house.csv) を作業フォルダ（Python を実行するフォルダ）に置く。
+
+```{python}
+#| echo: true
+#| eval: false
+import pandas as pd    # pip install pandas
+
+house = pd.read_csv("sheet-house.csv")
+```
+
+```{python}
+#| echo: false
+import pandas as pd
+house = pd.read_csv("data/sheet-house.csv")
+```
+
+```{python}
+#| echo: true
+known = house[house["known"] == 1]    # 価格を見てよい100件
+asked = house[house["known"] == 0]    # 予想する10件
+
+errors = []
+for _, home in asked.iterrows():
+    gap = (known["station"] - home["station"]).abs()        # 駅までの距離の差
+    closest = gap.sort_values(kind="stable").index[:5]      # 差の小さい5件
+    guess = known.loc[closest, "price"].mean()
+    errors.append(abs(guess - home["price"]))
+    print(f"guess {guess:.1f}  actual {home['price']:.1f}")
+print(f"mean error {sum(errors) / len(errors):.1f}")
+```

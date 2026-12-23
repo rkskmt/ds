@@ -104,6 +104,11 @@ def errors(names, values, highlight=None, xlabel="Mean absolute error (rentals)"
     plt.show()
 
 
+def staircase(tree, x):
+    """Prediction of a regression tree on one feature, for drawing."""
+    return predict(tree, np.asarray(x, float)[:, None])
+
+
 def markdown_table(head, rows):
     print("| " + " | ".join(map(str, head)) + " |")
     print("|" + ":--:|" * len(head))

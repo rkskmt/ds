@@ -1,0 +1,226 @@
+---
+title: "売上を予測する"
+subtitle: "手がかりを選ぶ、作る"
+---
+
+```{python}
+#| echo: false
+import json
+from tools.figures import *
+from tools.lecture import *
+
+shop = load("bakery")
+sheet = load("sheet-bakery")
+results = json.load(open("data/bakery-results.json"))
+train, valid, test = (shop[shop.part == p] for p in ("train", "valid", "test"))
+opened = train[train.sales > 0]
+```
+
+## 来週、パンを何個焼く？
+
+- 多く焼きすぎると、売れ残りを捨てる
+- 少ないと売り切れて、来てくれた客に売れない
+- 材料をそろえるため、1週間前に売れる数を予測したい
+
+```{python}
+#| echo: false
+#| fig-align: center
+fig, ax = plt.subplots(figsize=(10.5, 3.7))
+ax.plot(np.arange(len(shop)), shop.sales, color=NEGATIVE, linewidth=0.7)
+starts = [i for i, d in enumerate(shop.date) if d[5:] in ("04-01", "07-01", "10-01", "01-02")]
+ax.set_xticks(starts, [shop.date.values[i][:7].replace("-", "/") for i in starts], fontsize=10)
+ax.set_ylabel("Sales")
+ax.set_ylim(0)
+ax.grid(alpha=0.3)
+fig.tight_layout()
+plt.show()
+```
+
+::: {.caption-note}
+ドイツのパン屋1店、1商品の1日ごとの売上　出典：[Bakery dataset](https://github.com/opimwue/ddop)（opimwue/ddop, BSD-3-Clause）
+:::
+
+
+## 予想：売上に効くのはどれ？ {#peek-guess}
+
+| 手がかり | 予想 |
+|---|---|
+| 気温 | 暑いとパンは売れない？ |
+| 雨 | 雨の日は客が減る？ |
+| 曜日 | 週末はよく売れる？ |
+| 祝日 | 休みの日はよく売れる？ |
+| セール | 安い日はよく売れる？ |
+
+::: {.callout-important title="質問"}
+いちばん効くと思うものはどれか。その理由は何か
+:::
+
+
+## ワークシート：来週の売上を予想する {.badge-practice}
+
+[**ワークシート（A4・2枚）**](pdf/worksheet-bakery.pdf){target="_blank"}
+
+1. 70日分の記録を見て、手がかりを順位づけ
+2. 次の7日の売上を予想
+3. 新しい手がかりを1つ考案
+
+
+## 7日分の答え {#peek-answers}
+
+```{python}
+#| echo: false
+#| output: asis
+week = sheet[70:]
+naive = np.abs(week.sales - week.lastweek).mean()
+markdown_table(["", *[f"{d[5:].replace('-', '/')}（{'月火水木金土日'[w]}）" for d, w in zip(week.date, week.weekday)], "誤差の平均"],
+               [["**実際**", *[f"**{s}**" for s in week.sales], ""], ["先週の同じ曜日", *week.lastweek, f"**{naive:.1f}**"]])
+```
+
+::: {.callout-important title="質問"}
+自分の予想は、「先週の同じ曜日と同じ」と答えるより当たったか
+:::
+
+
+## 日曜と祝日は休み、土曜がいちばん売れる {#peek-weekday}
+
+```{python}
+#| echo: false
+#| fig-align: center
+fig, ax = plt.subplots(figsize=(8.8, 4))
+mean = train[train.holiday == 0].groupby("weekday").sales.mean()
+ax.bar(range(7), mean, color=[POSITIVE if i == 5 else NEGATIVE for i in range(7)], width=0.65)
+for i, v in enumerate(mean):
+    ax.text(i, v + 3, f"{v:.0f}", ha="center")
+ax.set_xticks(range(7), ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"])
+ax.set_ylabel("Mean sales")
+ax.spines["left"].set_visible(False)
+ax.set_yticks([])
+fig.tight_layout()
+plt.show()
+```
+
+- 「休みの日はよく売れる」という予想は、店が閉まっているのではずれる
+- データを見る前に、**そのデータがどう記録されたか**を確かめる
+
+
+## 気温と雨は、ほとんど関係がない {#peek-weather}
+
+```{python}
+#| echo: false
+#| fig-align: center
+fig, axes = plt.subplots(1, 2, figsize=(12, 4.1), sharey=True)
+for ax, column, name in zip(axes, ("temp", "rain"), ("Temperature (°C)", "Rain (mm)")):
+    ax.scatter(opened[column], opened.sales, s=12, color=NEGATIVE, alpha=0.4)
+    a, b = np.polyfit(opened[column], opened.sales, 1)
+    x = np.array([opened[column].min(), opened[column].max()])
+    ax.plot(x, a * x + b, color=LINE, linewidth=3)
+    ax.set_xlabel(name)
+    ax.grid(alpha=0.3)
+axes[0].set_ylabel("Sales on open days")
+axes[0].set_ylim(0)
+fig.tight_layout()
+plt.show()
+```
+
+::: {.takeaway}
+「効くはず」と「効いている」は違う。データで確かめる
+:::
+
+
+## 手がかりは、作ることもできる {#peek-make}
+
+- 記録にある列だけが、手がかりではない
+- **特徴量エンジニアリング（[feature engineering]{.en}）**：元の列から計算して、新しい特徴量を作ること
+
+| 作った手がかり | 作り方 | ねらい |
+|---|---|---|
+| 先週の同じ曜日の売上 | 7日前の値 | 曜日のくせと、最近の売れ行き |
+| 最近4週間の平均売上 | 7〜34日前の平均 | 店の人気の変化 |
+
+::: {.caption-note}
+1週間先の予定を立てるので、使えるのは7日以上前の売上だけ
+:::
+
+
+## 予測する時点で、分かっているものだけを使う {#peek-leak .badge-important}
+
+| 手がかり | 前の週に分かるか |
+|---|---|
+| 曜日、祝日、セールの予定 | 分かる |
+| 1週間以上前の売上 | 分かる |
+| その日の気温と雨 | 天気予報でしか分からない |
+| その日の客の数 | **分からない** |
+
+- **データリーク（[data leakage]{.en}）**：予測する時点では分からない情報を、手がかりに混ぜてしまうこと
+   - 採点では高い成績が出るのに、本番では使えない
+
+
+## 時間の順に分ける {#peek-split}
+
+```{python}
+#| echo: false
+#| fig-align: center
+fig, ax = plt.subplots(figsize=(10.5, 2))
+ax.axis("off")
+for x, w, color, text in ((0, 5.9, "#dbe8f5", f"training data\n2016/02 to 2018/06, {len(train)} days"), (6.1, 2.1, "#e3f1dd", f"validation data\n2018/07 to 12"), (8.4, 1.6, "#fbe3c0", f"test data\n2019/01 to 04")):
+    ax.add_patch(plt.Rectangle((x, 0), w, 1, facecolor=color, edgecolor="black", linewidth=1.4))
+    ax.text(x + w / 2, 0.5, text, ha="center", va="center", fontsize=12.5)
+ax.set_xlim(-0.05, 10.05)
+ax.set_ylim(-0.1, 1.1)
+fig.tight_layout()
+plt.show()
+```
+
+- 予測したいのは未来なので、**古い日で学び、新しい日で採点する**
+- 日をでたらめに分けると、採点する日の前後の売上から学んでしまう
+
+
+## 比べる相手を決める {#peek-baseline}
+
+```{python}
+#| echo: false
+#| output: asis
+markdown_table(["予測のしかた", "検証データでのずれの平均（個）"], [["いつも、訓練データの平均を答える", results["mean"]["valid"]], ["先週の同じ曜日と同じと答える", f"**{results['lastweek']['valid']}**"]])
+```
+
+- **ベースライン（[baseline]{.en}）**：比べる相手にする、簡単な予測
+- ベースラインに勝てない予測には、手間をかける意味がない
+
+
+## まとめ
+
+- 「効くはず」の手がかりが、効いているとは限らない
+- **特徴量エンジニアリング**：元の列から新しい特徴量を作ること
+- **データリーク**：予測する時点で分からない情報を混ぜてしまうこと
+- 未来を予測するときは、時間の順に分けて採点する
+- 簡単な予測（**ベースライン**）と比べる
+
+
+## （参考）Python で手がかりを作る
+
+[bakery.csv](data/bakery.csv) を作業フォルダ（Python を実行するフォルダ）に置く。
+
+```{python}
+#| echo: true
+#| eval: false
+import pandas as pd    # pip install pandas
+
+shop = pd.read_csv("bakery.csv")
+```
+
+```{python}
+#| echo: false
+import pandas as pd
+shop = pd.read_csv("data/bakery.csv")
+```
+
+```{python}
+#| echo: true
+shop["lastweek"] = shop["sales"].shift(7)                     # 7日前の売上
+shop["recent"] = shop["sales"].shift(7).rolling(28).mean()    # 7〜34日前の平均
+
+valid = shop[shop["part"] == "valid"]
+for name in ["lastweek", "recent"]:
+    error = (valid[name] - valid["sales"]).abs().mean()
+    print(f"{name}: {error:.1f}")
+```

@@ -2,6 +2,7 @@
 
     python tools/measure.py > doc/measured-log.md
 """
+import json
 import sys
 from pathlib import Path
 
@@ -93,3 +94,67 @@ for n in (1, 3):
         guess = days.rides.values[i].mean()
         rows.append([t.no, ", ".join(C[:n]), ", ".join(days.no.values[i]), f"{guess:.1f}", t.rides, f"{abs(guess - t.rides):.1f}"])
 table(["day", "features", "closest days", "prediction", "actual", "error"], rows)
+
+print("## Introduction: houses")
+ask, r = load("sheet-house"), json.load(open("data/house-results.json"))
+ask = ask[ask.known == 0]
+table(["house", *range(1, 11), "mean error"], [["actual", *ask.price, ""], ["forest", *r["guess"], r["error"]]])
+print(f"Forest trained on the other {r['learned_from']} houses (`tools/house_results.py`); their mean for every house: {r['mean_only']}.")
+
+print("\n## Linear regression: cars")
+c = load("sheet-car")
+for name, d in (("the ten cars", c[:10]), ("the 100 cars", c), ("all 398 cars", load("car"))):
+    a, k = np.polyfit(d.weight, d.economy, 1)
+    e = d.economy - (a * d.weight + k)
+    print(f"\n- {name}: slope {a:.5f}, intercept {k:.2f}, SSE {np.sum(e ** 2):.1f}, mean absolute error {np.abs(e).mean():.2f}, above {np.sum(e > 0)}, below {np.sum(e < 0)}, zero at {-k / a:.0f} kg")
+
+print("\n## Using the line: Olympic 100 m")
+s = load("sprint")
+fit = {n: np.polyfit(d.year, d.time, 1) for n, d in s.groupby("event")}
+for n, (a, k) in fit.items():
+    print(f"\n- {n}: slope {a:.5f} s per year, " + ", ".join(f"{t}: {a * t + k:.2f} s" for t in (1900, 2000, 2028, 2050)) + f", 9 s in {(9 - k) / a:.0f}, 0 s in {-k / a:.0f}")
+x = (fit["women"][1] - fit["men"][1]) / (fit["men"][0] - fit["women"][0])
+print(f"\n- the lines cross in {x:.0f} at {np.polyval(fit['men'], x):.2f} s")
+
+print("\n## Regression tree: concrete (40 on the worksheet, four to predict)")
+s = load("sheet-concrete")
+X, z = s[["age", "cement"]][:40].values.astype(float), s.strength[:40].values.astype(float)
+rows = []
+for f, name in ((0, "age"), (1, "cement")):
+    v = np.unique(X[:, f])
+    for t in (v[1:] + v[:-1]) / 2:
+        L = X[:, f] < t
+        rows.append([gain(z[L], z[~L]), f"{name} {t:g}", L.sum(), f"{z[L].mean():.1f}", (~L).sum(), f"{z[~L].mean():.1f}"])
+rows = sorted(rows, key=lambda q: -q[0])[:8]
+table(["cut", "above: n", "mean", "below: n", "mean", "squared error removed"], [[*q[1:], f"{q[0]:.0f}"] for q in rows])
+print("Strengths of A to D:", ", ".join(map(str, s.strength[40:])))
+
+print("\n## Random forest: rental bikes")
+days, asked = forest_days()
+guess = []
+for k in range(1, 51):
+    d = draw_sheet(days, k)
+    guess.append(predict(grow_mean(d.temp.values[:, None], d.rides.values.astype(float), 1, min_leaf=3), asked.temp.values[:, None]))
+guess, actual = np.array(guess), asked.rides.values
+table(["day", *"ABCDE"], [["actual", *actual], ["mean of the best cuts of the 50 sheets", *guess.mean(axis=0).round().astype(int)],
+                          ["mean of the squared errors", *((guess - actual) ** 2).mean(axis=0).round().astype(int)],
+                          ["squared error of the mean", *((guess.mean(axis=0) - actual) ** 2).round().astype(int)]])
+import matplotlib  # noqa: E402
+matplotlib.use("Agg")
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from worksheets import TREE_FEATURES, small_forest  # noqa: E402
+five = np.array([predict(t, asked[TREE_FEATURES].values.astype(float)) for t in small_forest()])
+table(["five trees on paper", *"ABCDE"], [*[[f"tree {i + 1}", *t.round().astype(int)] for i, t in enumerate(five)], ["mean", *five.mean(axis=0).round().astype(int)], ["actual", *actual]])
+r = json.load(open("data/bike-results.json"))
+print("Comparison of the methods, scikit-learn, mean of 3 random 5-foldings (`tools/bike_results.py`):")
+table(["", *r["models"]], [["five features", *r["models"].values()], ["and ten random columns", *r["noise"].values()]])
+print("Trees:", ", ".join(f"{k}: {v}" for k, v in r["trees"].items()))
+print("\nPermutation importance:", ", ".join(f"{k}: {v}" for k, v in r["importance"].items()))
+
+print("\n## Bakery (`tools/bakery_results.js`, the forest of `explorer/bakery.html`)")
+r = json.load(open("data/bakery-results.json"))
+table(["features", "depth", "trees", "train", "validation", "test"],
+      [[", ".join(q["features"]), q["depth"] or "no limit", q["trees"], q["train"], q["valid"], q["test"]] for k in ("sets", "depths", "trees") for q in r[k]])
+print(f"Always the mean: {r['mean']}. Same as last week: {r['lastweek']}.")
+w = load("sheet-bakery")[70:]
+print("\nThe seven days of the worksheet:", ", ".join(map(str, w.sales)), f"(same as last week: error {np.abs(w.sales - w.lastweek).mean():.1f})")

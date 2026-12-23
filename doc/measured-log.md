@@ -119,3 +119,100 @@ Ten random columns added, standardized, four draws: 347, 334, 357, 346
 | C | temp, dayoff, clear | 78, 80, 76, 82, 83 | 988.6 | 1488 | 499.4 |
 | D | temp, dayoff, clear | 40, 35, 50, 51, 31 | 639.0 | 373 | 266.0 |
 
+## Introduction: houses
+
+| house | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | mean error |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| actual | 25.3 | 47.4 | 27.7 | 48.5 | 31.6 | 36.9 | 40.2 | 26.6 | 45.4 | 22.3 |  |
+| forest | 18.8 | 46.1 | 27.3 | 36.5 | 31.9 | 47.7 | 38.8 | 26.0 | 49.0 | 22.6 | 3.7 |
+
+Forest trained on the other 404 houses (`tools/house_results.py`); their mean for every house: 8.7.
+
+## Linear regression: cars
+
+- the ten cars: slope -0.00813, intercept 20.88, SSE 21.3, mean absolute error 1.13, above 5, below 5, zero at 2568 kg
+
+- the 100 cars: slope -0.00720, intercept 20.06, SSE 392.2, mean absolute error 1.50, above 50, below 50, zero at 2787 kg
+
+- all 398 cars: slope -0.00719, intercept 19.69, SSE 1347.0, mean absolute error 1.40, above 187, below 211, zero at 2739 kg
+
+## Using the line: Olympic 100 m
+
+- men: slope -0.01187 s per year, 1900: 11.02 s, 2000: 9.84 s, 2028: 9.50 s, 2050: 9.24 s, 9 s in 2070, 0 s in 2829
+
+- women: slope -0.01490 s per year, 1900: 12.33 s, 2000: 10.84 s, 2028: 10.42 s, 2050: 10.09 s, 9 s in 2123, 0 s in 2727
+
+- the lines cross in 2330 at 5.92 s
+
+## Regression tree: concrete (40 on the worksheet, four to predict)
+
+| cut | above: n | mean | below: n | mean | squared error removed |
+|---|---|---|---|---|---|
+| cement 327.5 | 31 | 28.0 | 9 | 53.3 | 4476 |
+| cement 365 | 35 | 29.7 | 5 | 61.4 | 4385 |
+| cement 311.5 | 29 | 27.6 | 11 | 49.9 | 3986 |
+| cement 382.5 | 36 | 30.4 | 4 | 63.5 | 3947 |
+| cement 318.5 | 30 | 28.0 | 10 | 50.8 | 3899 |
+| age 21 | 16 | 21.6 | 24 | 41.8 | 3888 |
+| cement 334 | 33 | 29.2 | 7 | 54.7 | 3747 |
+| cement 331.5 | 32 | 28.9 | 8 | 52.9 | 3677 |
+
+Strengths of A to D: 24, 33, 46, 44
+
+## Random forest: rental bikes
+
+| day | A | B | C | D | E |
+|---|---|---|---|---|---|
+| actual | 1576 | 1246 | 376 | 1208 | 2224 |
+| mean of the best cuts of the 50 sheets | 1204 | 1245 | 582 | 796 | 1245 |
+| mean of the squared errors | 188554 | 36225 | 157190 | 315741 | 995535 |
+| squared error of the mean | 138328 | 2 | 42424 | 169793 | 959312 |
+
+
+| five trees on paper | A | B | C | D | E |
+|---|---|---|---|---|---|
+| tree 1 | 1966 | 934 | 354 | 354 | 1966 |
+| tree 2 | 2027 | 888 | 178 | 888 | 2027 |
+| tree 3 | 1313 | 1313 | 338 | 338 | 1313 |
+| tree 4 | 1678 | 886 | 343 | 659 | 2127 |
+| tree 5 | 1294 | 1294 | 1040 | 1040 | 1294 |
+| mean | 1655 | 1063 | 451 | 656 | 1745 |
+| actual | 1576 | 1246 | 376 | 1208 | 2224 |
+
+Comparison of the methods, scikit-learn, mean of 3 random 5-foldings (`tools/bike_results.py`):
+
+|  | line | tree | knn | forest |
+|---|---|---|---|---|
+| five features | 300 | 258 | 251 | 231 |
+| and ten random columns | 308 | 271 | 350 | 247 |
+
+Trees: 1: 345, 3: 276, 10: 247, 30: 236, 100: 233, 300: 230
+
+Permutation importance: temp: 291, dayoff: 230, clear: 11, humidity: 28, wind: 16, random: -2
+
+## Bakery (`tools/bakery_results.js`, the forest of `explorer/bakery.html`)
+
+| features | depth | trees | train | validation | test |
+|---|---|---|---|---|---|
+| temp | no limit | 100 | 59.2 | 54 | 69.6 |
+| temp, rain | no limit | 100 | 56.2 | 52.4 | 62.2 |
+| weekday | no limit | 100 | 36.8 | 40.7 | 53.6 |
+| weekday, holiday | no limit | 100 | 36.1 | 42.6 | 54.7 |
+| weekday, holiday, lastweek | no limit | 100 | 24.9 | 30.8 | 37.6 |
+| weekday, holiday, recent | no limit | 100 | 21.9 | 21.6 | 24.2 |
+| weekday, holiday, recent, temp, rain | no limit | 100 | 18.7 | 23.5 | 29.8 |
+| weekday, month, holiday, school, promotion, temp, rain, lastweek, recent | no limit | 100 | 17.4 | 23.6 | 25.1 |
+| weekday, holiday, recent | 1 | 100 | 44.2 | 43.1 | 54.6 |
+| weekday, holiday, recent | 2 | 100 | 32.7 | 38.2 | 51.1 |
+| weekday, holiday, recent | 3 | 100 | 28.1 | 30.6 | 42.9 |
+| weekday, holiday, recent | 4 | 100 | 26.5 | 26.9 | 36.8 |
+| weekday, holiday, recent | 6 | 100 | 24.6 | 21.7 | 24.8 |
+| weekday, holiday, recent | 8 | 100 | 23.4 | 21.7 | 24.1 |
+| weekday, holiday, recent | no limit | 100 | 21.9 | 21.6 | 24.2 |
+| weekday, month, holiday, school, promotion, temp, rain, lastweek, recent | no limit | 1 | 18.7 | 26.2 | 19.4 |
+| weekday, month, holiday, school, promotion, temp, rain, lastweek, recent | no limit | 10 | 18.4 | 23.5 | 26.3 |
+| weekday, month, holiday, school, promotion, temp, rain, lastweek, recent | no limit | 100 | 17.4 | 23.6 | 25.1 |
+
+Always the mean: {'valid': 48.1, 'test': 57}. Same as last week: {'valid': 27.5, 'test': 28.8}.
+
+The seven days of the worksheet: 0, 170, 179, 166, 150, 143, 176 (same as last week: error 28.9)

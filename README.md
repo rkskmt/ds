@@ -1,6 +1,6 @@
 # Data Science Lectures
 
-線を1本引くところから始めて、決定木、k-NN と進むデータサイエンスの Quarto スライドと、授業中に手を動かす A4 ワークシート。
+線を1本引くところから始めて、決定木、k-NN、線形回帰、ランダムフォレストと進む、全15回のデータサイエンスの Quarto スライドと、授業中に手を動かす A4 ワークシート。
 
 🔗 **ライブ版 → https://rkskmt.github.io/ds/**　（印刷用 PDF は[こちら](https://rkskmt.github.io/ds/handouts.html)）
 
@@ -77,6 +77,7 @@ handouts.qmd      PDF の一覧
 *.qmd             各回のスライド
 worksheets/       ワークシートの本文と紙面の設定
 data/             スライドとワークシートが読む CSV
+explorer/         最終回で使う、売上予測の画面
 tools/            データ作成・ワークシート生成・検査
 pdf/              生成した PDF（gitignore）
 doc/              講義の設計と執筆の規約

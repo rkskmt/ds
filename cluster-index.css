@@ -5,7 +5,7 @@
    widths. Every rule of the plot therefore starts with #lecture-map: an id
    outranks all of those rules, so none of them reaches the plot. Hiding
    .net-lines also switches the theme's network-ui.js off. */
-#lecture-map{--c1:#2766ad;--c2:#c23b52;--c3:#1d7f58;--c4:#a86100;--c5:#6a48bd}
+#lecture-map{--c1:#2766ad;--c2:#c23b52;--c3:#1d7f58;--c4:#a86100;--c5:#6a48bd;--c6:#0f7c8c}
 #lecture-map > .net-lines{display:none}
 #lecture-map .cluster-item::before{background:var(--c)!important;color:#fff!important}
 

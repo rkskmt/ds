@@ -1,0 +1,230 @@
+---
+title: "直線を当てはめる"
+subtitle: "線形回帰と最小二乗法"
+---
+
+```{python}
+#| echo: false
+from tools.figures import *
+from tools.lecture import *
+
+car = load("car")
+ten = load("sheet-car")[:10]
+W, E = ten.weight.values.astype(float), ten.economy.values
+slope, constant = np.polyfit(W, E, 1)
+all_slope, all_constant = np.polyfit(car.weight, car.economy, 1)
+
+def sse(a, b):
+    return float(np.sum((E - (a * W + b)) ** 2))
+
+def axes_for(ax):
+    ax.set_xlabel("Weight (kg)")
+    ax.set_ylabel("Fuel economy (km/L)")
+    ax.grid(alpha=0.3)
+```
+
+## 重い車ほど、燃費が悪い {#peek-cars}
+
+```{python}
+#| echo: false
+#| fig-align: center
+fig, ax = plt.subplots(figsize=(8.8, 4.5))
+ax.scatter(car.weight, car.economy, s=20, color=NEGATIVE, alpha=0.6)
+axes_for(ax)
+fig.tight_layout()
+plt.show()
+```
+
+::: {.callout-important title="質問"}
+重さ 1200 kg の車の燃費は、どのくらいか
+:::
+
+::: {.caption-note}
+1970〜1982年の398台　出典：[Auto MPG](https://archive.ics.uci.edu/dataset/9/auto+mpg)（Quinlan, UCI Machine Learning Repository, CC BY 4.0）
+:::
+
+
+## 線形回帰（[Linear Regression]{.en}） {#peek-line}
+
+点の並びを、1本の直線で表す
+
+$$y=ax+b$$
+
+- $x$：重さ　　$y$：燃費の予測
+- $a$：**傾き（[slope]{.en}）**　$x$ が1増えたときの、$y$ の変化
+- $b$：**切片（[intercept]{.en}）**　$x=0$ のときの $y$
+
+::: {.takeaway}
+直線が決まれば、どの重さの車にも予測を答えられる
+:::
+
+
+## 残差（[Residual]{.en}）：実際の値と直線の差 {#peek-residual}
+
+```{python}
+#| echo: false
+#| fig-align: center
+fig, ax = plt.subplots(figsize=(9, 4.5))
+a0, b0 = -0.006, 18.0
+ax.plot([700, 2000], [a0 * 700 + b0, a0 * 2000 + b0], color=LINE, linewidth=3)
+ax.vlines(W, a0 * W + b0, E, color=POSITIVE, linewidth=2)
+ax.scatter(W, E, s=45, color=NEGATIVE, zorder=3)
+axes_for(ax)
+fig.tight_layout()
+plt.show()
+```
+
+- 赤い縦線：10台の**残差**
+   - 点が直線の上にあればプラス、下にあればマイナス
+
+
+## 残差は、二乗してから足す {#peek-square}
+
+残差がこの4つだったとき
+
+| | 1台目 | 2台目 | 3台目 | 4台目 | 合計 |
+|---|:--:|:--:|:--:|:--:|:--:|
+| 残差 | ＋3 | −3 | ＋1 | −1 | **0** |
+| 残差の二乗 | 9 | 9 | 1 | 1 | **20** |
+
+- そのまま足すと、プラスとマイナスが打ち消し合う
+- **二乗誤差の和（[**Sum of Squared Errors**]{.en}, SSE）**：残差を二乗して足した合計
+   - 小さいほど、直線が点に合っている
+
+
+## ワークシート：いちばん合う直線を引く {.badge-practice}
+
+[**ワークシート（A4・2枚）**](pdf/worksheet-linear-regression.pdf){target="_blank"}
+
+1. 10台の点に、定規で直線を1本引く
+2. ずれの二乗の合計を計算し、グループで比較
+3. 同じ直線を、100台の図で確認
+
+
+## 直線を変えると、SSE が変わる {#peek-three-lines}
+
+```{python}
+#| echo: false
+#| fig-align: center
+fig, axes = plt.subplots(1, 3, figsize=(13, 4.2), sharey=True)
+for ax, (a, b) in zip(axes, ((-0.004, 15.5), (slope, constant), (-0.012, 26.0))):
+    ax.plot([750, 1900], [a * 750 + b, a * 1900 + b], color=LINE, linewidth=3)
+    ax.vlines(W, a * W + b, E, color=POSITIVE, linewidth=1.6)
+    ax.scatter(W, E, s=34, color=NEGATIVE, zorder=3)
+    ax.set_title(f"slope {a:.4f} | SSE {sse(a, b):.1f}")
+    axes_for(ax)
+fig.tight_layout()
+plt.show()
+```
+
+
+## SSE がいちばん小さい傾きは、1つに決まる {#peek-valley}
+
+```{python}
+#| echo: false
+#| fig-align: center
+slopes = np.linspace(-0.014, -0.002, 200)
+fig, ax = plt.subplots(figsize=(8.6, 4.1))
+ax.plot(slopes, [sse(a, E.mean() - a * W.mean()) for a in slopes], color="black", linewidth=2.5)
+ax.plot(slope, sse(slope, constant), "o", color=LINE, markersize=13)
+ax.annotate(f"slope {slope:.4f}\nSSE {sse(slope, constant):.1f}", (slope, sse(slope, constant)), textcoords="offset points", xytext=(0, 20), ha="center", color=LINE, fontweight="bold")
+ax.set_xlabel("Slope")
+ax.set_ylabel("SSE")
+ax.grid(alpha=0.3)
+fig.tight_layout()
+plt.show()
+```
+
+::: {.caption-note}
+切片は、傾きごとにいちばん良い値を使った
+:::
+
+
+## 最小二乗法（[Least Squares]{.en}） {#peek-least-squares}
+
+- **最小二乗法**：SSE がいちばん小さい直線を選ぶ方法
+- 傾きと切片は、計算で求められる
+
+$$a=\frac{\sum (x-\bar{x})(y-\bar{y})}{\sum (x-\bar{x})^2}\qquad b=\bar{y}-a\bar{x}$$
+
+::: {.caption-note}
+$\bar{x},\ \bar{y}$：$x$ と $y$ の平均　$\sum$：すべての点について足す
+:::
+
+- 直線は必ず、平均の点 $(\bar{x},\bar{y})$ を通る
+
+
+## 398台に当てはめた直線 {#peek-all}
+
+```{python}
+#| echo: false
+#| fig-align: center
+fig, ax = plt.subplots(figsize=(8.8, 4.3))
+ax.scatter(car.weight, car.economy, s=20, color=NEGATIVE, alpha=0.5)
+x = np.array([700, 2350])
+ax.plot(x, all_slope * x + all_constant, color=LINE, linewidth=3.5)
+axes_for(ax)
+fig.tight_layout()
+plt.show()
+```
+
+```{python}
+#| echo: false
+#| output: asis
+miss = np.abs(car.economy - (all_slope * car.weight + all_constant)).mean()
+print(f"$$\\text{{燃費}}\\approx {all_slope:.4f}\\times\\text{{重さ}}+{all_constant:.1f}$$")
+print()
+print(f"- 1200 kg の車：${all_slope:.4f}\\times 1200+{all_constant:.1f}\\approx {round(round(all_slope, 4) * 1200 + round(all_constant, 1), 1)}$ km/L")
+print(f"- 予測と実際のずれの平均：約 {miss:.1f} km/L")
+```
+
+
+## 傾きは、言葉にできる {#peek-slope}
+
+```{python}
+#| echo: false
+#| output: asis
+print(f"傾き ${all_slope:.4f}$ は、重さが 1 kg 増えると燃費が {-all_slope:.4f} km/L 下がるという意味")
+print()
+print(f"::: {{.takeaway}}\n車が 100 kg 重くなると、燃費は約 {-all_slope * 100:.1f} km/L 下がる\n:::")
+```
+
+- 直線の良さは、**予測の理由を一言で説明できる**こと
+
+
+## まとめ
+
+- **線形回帰**：点の並びを直線 $y=ax+b$ で表して予測する方法
+- **残差**：実際の値と直線の差
+- **最小二乗法**：残差の二乗の合計がいちばん小さい直線を選ぶ方法
+- 傾きは「1増えると、いくつ変わるか」を表す
+
+
+## （参考）Python で直線を当てはめる
+
+[car.csv](data/car.csv) を作業フォルダ（Python を実行するフォルダ）に置く。
+
+```{python}
+#| echo: true
+#| eval: false
+import pandas as pd    # pip install pandas
+
+car = pd.read_csv("car.csv")
+```
+
+```{python}
+#| echo: false
+import pandas as pd
+car = pd.read_csv("data/car.csv")
+```
+
+```{python}
+#| echo: true
+x, y = car["weight"], car["economy"]
+
+a = ((x - x.mean()) * (y - y.mean())).sum() / ((x - x.mean())**2).sum()    # 傾き
+b = y.mean() - a * x.mean()                                                # 切片
+
+print(f"slope {a:.4f}  intercept {b:.1f}")
+print(f"1200 kg: {a * 1200 + b:.1f} km/L")
+```

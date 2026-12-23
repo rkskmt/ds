@@ -18,7 +18,7 @@
   var STAGGER = 90;           // extra height that lets neighbors stand at two levels
   var DOTS = 130;             // small dots in a large cluster
   var K = 5;
-  var COLORS = 5;             // --c1 … --c5 in cluster-index.css
+  var COLORS = 6;             // --c1 … --c6 in cluster-index.css
   var LEVEL = [0.37, 0.63];    // height of the cluster centers, in turn
   var TILT = [-20, 14, -10, 18];   // degrees, in turn
   var SVG_NS = 'http://www.w3.org/2000/svg';

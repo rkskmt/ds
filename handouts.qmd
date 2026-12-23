@@ -10,6 +10,7 @@
 
 ### ワークシート [A4]{.sub} {.sec .cat1}
 ::: {.grid .cat1 .dl}
+- [この家はいくら？（2枚）](pdf/worksheet-introduction.pdf){target="_blank"}
 - [迷惑メールを「!」の多さで見分ける（1枚）](pdf/worksheet-threshold.pdf){target="_blank"}
 - [検査の線をどこに引くか（1枚）](pdf/worksheet-metrics.pdf){target="_blank"}
 - [線1本でペンギンを分ける（1枚）](pdf/worksheet-gini.pdf){target="_blank"}
@@ -17,10 +18,18 @@
 - [2024年の天気で作り、2025年の天気で試す（2枚）](pdf/worksheet-overfitting.pdf){target="_blank"}
 - [似た日を探して、貸出数を予測する（2枚）](pdf/worksheet-knn.pdf){target="_blank"}
 - [単位をそろえて「似た日」を選び直す（1枚）](pdf/worksheet-knn-scale.pdf){target="_blank"}
+- [重さから燃費を予測する直線を引く（2枚）](pdf/worksheet-linear-regression.pdf){target="_blank"}
+- [オリンピック100 m走の未来を予測する（2枚）](pdf/worksheet-line-use.pdf){target="_blank"}
+- [コンクリートの強さを、木で予測する（2枚）](pdf/worksheet-regression-tree.pdf){target="_blank"}
+- [全員でランダムフォレスト（50枚。1人1枚、全部違う紙）](pdf/worksheet-random-forest.pdf){target="_blank"}
+- [5本の木で予測する（2枚）](pdf/worksheet-forest-use.pdf){target="_blank"}
+- [来週のパンの売上を予想する（2枚）](pdf/worksheet-bakery.pdf){target="_blank"}
+- [売上予測の記録用紙（1枚）](pdf/worksheet-bakery-final.pdf){target="_blank"}
 :::
 
 ### スライド {.sec}
 ::: {.grid .app .dl}
+- [データから予測する](pdf/introduction.pdf){target="_blank"}
 - [閾値で分類する](pdf/threshold.pdf){target="_blank"}
 - [良い線とは何か](pdf/metrics.pdf){target="_blank"}
 - [いちばん良い線を探す](pdf/gini.pdf){target="_blank"}
@@ -28,6 +37,13 @@
 - [過学習](pdf/overfitting.pdf){target="_blank"}
 - [似た日を探して予測する](pdf/knn.pdf){target="_blank"}
 - [単位をそろえる](pdf/knn-scale.pdf){target="_blank"}
+- [直線を当てはめる](pdf/linear-regression.pdf){target="_blank"}
+- [直線を使う](pdf/line-use.pdf){target="_blank"}
+- [回帰木](pdf/regression-tree.pdf){target="_blank"}
+- [全員でランダムフォレスト](pdf/random-forest.pdf){target="_blank"}
+- [ランダムフォレストを使う](pdf/forest-use.pdf){target="_blank"}
+- [売上を予測する](pdf/bakery.pdf){target="_blank"}
+- [予測の答え合わせ](pdf/bakery-final.pdf){target="_blank"}
 :::
 
 ::::

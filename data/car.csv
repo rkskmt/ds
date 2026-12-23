@@ -1,0 +1,399 @@
+weight,economy,year,name
+1589,7.7,1970,chevrolet chevelle malibu
+1675,6.4,1970,buick skylark 320
+1559,7.7,1970,plymouth satellite
+1557,6.8,1970,amc rebel sst
+1564,7.2,1970,ford torino
+1969,6.4,1970,ford galaxie 500
+1975,6.0,1970,chevrolet impala
+1956,6.0,1970,plymouth fury iii
+2007,6.0,1970,pontiac catalina
+1746,6.4,1970,amc ambassador dpl
+1616,6.4,1970,dodge challenger se
+1637,6.0,1970,plymouth 'cuda 340
+1706,6.4,1970,chevrolet monte carlo
+1400,6.0,1970,buick estate wagon (sw)
+1076,10.2,1970,toyota corona mark ii
+1285,9.4,1970,plymouth duster
+1258,7.7,1970,amc hornet
+1173,8.9,1970,ford maverick
+966,11.5,1970,datsun pl510
+832,11.1,1970,volkswagen 1131 deluxe sedan
+1212,10.6,1970,peugeot 504
+1102,10.2,1970,audi 100 ls
+1077,10.6,1970,saab 99e
+1013,11.1,1970,bmw 2002
+1201,8.9,1970,amc gremlin
+2093,4.3,1970,ford f250
+1985,4.3,1970,chevy c20
+1988,4.7,1970,dodge d200
+2146,3.8,1970,hi 1200d
+966,11.5,1971,datsun pl510
+1027,11.9,1971,chevrolet vega 2300
+1011,10.6,1971,toyota corona
+928,10.6,1971,ford pinto
+1195,8.1,1971,amc gremlin
+1560,6.8,1971,plymouth satellite custom
+1510,7.2,1971,chevrolet chevelle malibu
+1498,8.1,1971,ford torino 500
+1491,7.7,1971,amc matador
+1909,6.0,1971,chevrolet impala
+2025,6.0,1971,pontiac catalina brougham
+1884,6.0,1971,ford galaxie 500
+1858,6.0,1971,plymouth fury iii
+2248,5.1,1971,dodge monaco (sw)
+2153,5.5,1971,ford country squire (sw)
+2331,5.5,1971,pontiac safari (sw)
+1344,7.7,1971,amc hornet sportabout (sw)
+1092,9.4,1971,chevrolet vega (sw)
+1489,8.1,1971,pontiac firebird
+1424,7.7,1971,ford mustang
+1007,9.8,1971,mercury capri 2000
+963,11.9,1971,opel 1900
+941,12.8,1971,peugeot 304
+937,12.8,1971,fiat 124b
+804,13.2,1971,toyota corolla 1200
+732,14.9,1971,datsun 1200
+832,11.5,1971,volkswagen model 111
+887,11.1,1971,plymouth cricket
+1033,10.2,1972,toyota corona hardtop
+964,10.6,1972,dodge colt hardtop
+1022,9.8,1972,volkswagen type 3
+1092,8.5,1972,chevrolet vega
+1010,8.9,1972,ford pinto runabout
+1939,5.5,1972,chevrolet impala
+1989,6.0,1972,pontiac catalina
+1876,6.4,1972,plymouth fury iii
+1873,6.0,1972,ford galaxie 500
+1666,7.2,1972,amc ambassador sst
+2101,4.7,1972,mercury marquis
+2042,5.5,1972,buick lesabre custom
+2021,5.1,1972,oldsmobile delta 88 royale
+2006,5.5,1972,chrysler newport royal
+1057,8.1,1972,mazda rx2 coupe
+1765,6.4,1972,amc matador (sw)
+1859,5.5,1972,chevrolet chevelle concours (sw)
+1948,5.5,1972,ford gran torino (sw)
+1849,6.0,1972,plymouth satellite custom (sw)
+1330,7.7,1972,volvo 145e (sw)
+1139,9.4,1972,volkswagen 411 (sw)
+1351,8.9,1972,peugeot 504 (sw)
+993,11.1,1972,renault 12 (sw)
+1086,9.4,1972,ford pinto (sw)
+1038,11.9,1972,datsun 510 (sw)
+1137,9.8,1972,toyouta corona mark ii (sw)
+982,11.9,1972,dodge colt (sw)
+953,11.5,1972,toyota corolla 1600 (sw)
+1860,5.5,1973,buick century 350
+1666,6.0,1973,amc matador
+1809,5.5,1973,chevrolet malibu
+1833,6.0,1973,ford gran torino
+1713,6.4,1973,dodge coronet custom
+2246,5.1,1973,mercury marquis brougham
+2025,5.5,1973,chevrolet caprice classic
+1979,5.5,1973,ford ltd
+1922,6.0,1973,plymouth fury gran sedan
+2148,5.5,1973,chrysler new yorker brougham
+2246,5.1,1973,buick electra 225 custom
+1733,5.5,1973,amc ambassador brougham
+1416,7.7,1973,plymouth valiant
+1487,6.8,1973,chevrolet nova custom
+1336,7.7,1973,amc hornet
+1370,7.7,1973,ford maverick
+1317,9.8,1973,plymouth duster
+885,11.1,1973,volkswagen super beetle
+2267,4.7,1973,chevrolet impala
+2225,5.1,1973,ford country
+2111,5.5,1973,plymouth custom suburb
+2041,5.1,1973,oldsmobile vista cruiser
+1265,7.7,1973,amc gremlin
+1034,8.5,1973,toyota carina
+1089,8.9,1973,chevrolet vega
+1079,9.4,1973,datsun 610
+963,7.7,1973,maxda rx3
+1048,8.1,1973,ford pinto
+1121,8.9,1973,mercury capri v6
+1027,11.1,1973,fiat 124 sport coupe
+1852,6.4,1973,chevrolet monte carlo s
+1940,6.8,1973,pontiac grand prix
+847,12.3,1973,fiat 128
+979,10.2,1973,opel manta
+1171,8.5,1973,audi 100ls
+1301,8.1,1973,volvo 144ea
+1542,6.4,1973,dodge dart custom
+1207,10.2,1973,saab 99le
+1273,8.5,1973,toyota mark ii
+1662,4.7,1973,oldsmobile omega
+1407,8.5,1974,plymouth duster
+1304,8.9,1974,ford maverick
+1316,8.1,1974,amc hornet
+1513,6.4,1974,chevrolet nova
+885,13.2,1974,datsun b210
+1112,11.1,1974,ford pinto
+833,13.6,1974,toyota corolla 1200
+1153,10.6,1974,chevrolet vega
+1715,6.8,1974,chevrolet chevelle malibu classic
+1647,6.8,1974,amc matador
+1639,7.7,1974,plymouth satellite sebring
+1878,6.8,1974,ford gran torino
+2131,5.5,1974,buick century luxus (sw)
+2022,6.0,1974,dodge coronet custom (sw)
+2104,6.0,1974,ford gran torino (sw)
+1931,6.0,1974,amc matador (sw)
+1007,12.3,1974,audi fox
+890,11.1,1974,volkswagen dasher
+1043,11.1,1974,opel manta
+748,13.2,1974,toyota corona
+909,13.6,1974,datsun 710
+964,11.9,1974,dodge colt
+956,10.2,1974,fiat 128
+1019,11.1,1974,fiat 124 tc
+1129,10.2,1974,honda civic
+1085,11.1,1974,subaru
+907,13.2,1974,fiat x1.9
+1481,8.1,1975,plymouth valiant custom
+1569,7.7,1975,chevrolet nova
+1557,6.4,1975,mercury monarch
+1432,6.4,1975,ford maverick
+2117,6.8,1975,pontiac catalina
+2014,6.4,1975,chevrolet bel air
+2040,6.8,1975,plymouth grand fury
+2112,6.0,1975,ford ltd
+1772,7.2,1975,buick century
+1768,6.8,1975,chevroelt chevelle malibu
+1692,6.4,1975,amc matador
+1717,7.7,1975,plymouth fury
+1378,8.9,1975,buick skyhawk
+1461,8.5,1975,chevrolet monza 2+2
+1437,5.5,1975,ford mustang ii
+985,12.3,1975,toyota corolla
+1197,9.8,1975,ford pinto
+1322,8.5,1975,amc gremlin
+1176,9.8,1975,pontiac astro
+1226,10.2,1975,toyota corona
+1008,10.6,1975,volkswagen dasher
+1154,10.2,1975,datsun 710
+1354,7.7,1975,ford pinto
+879,12.3,1975,volkswagen rabbit
+1456,8.1,1975,amc pacer
+1222,9.8,1975,audi 100ls
+1341,9.8,1975,peugeot 504
+1336,9.4,1975,volvo 244dl
+1212,10.6,1975,saab 99le
+814,14.0,1975,honda civic cvcc
+1118,11.9,1976,fiat 131
+1007,10.6,1976,opel 1900
+1167,10.6,1976,capri ii
+1023,11.1,1976,dodge colt
+999,11.5,1976,renault 12tl
+1912,7.4,1976,chevrolet chevelle malibu classic
+1901,6.8,1976,dodge coronet brougham
+1797,6.6,1976,amc matador
+1912,6.2,1976,ford gran torino
+1466,9.4,1976,plymouth valiant
+1521,9.4,1976,chevrolet nova
+1366,10.2,1976,ford maverick
+1399,9.6,1976,amc hornet
+923,12.3,1976,chevrolet chevette
+982,10.4,1976,chevrolet woody
+879,12.3,1976,vw rabbit
+814,14.0,1976,honda civic
+1656,8.5,1976,dodge aspen se
+1621,7.7,1976,ford granada ghia
+1653,7.9,1976,pontiac ventura sj
+1448,7.4,1976,amc pacer d/l
+828,12.5,1976,volkswagen rabbit
+903,13.6,1976,datsun b-210
+977,11.9,1976,toyota corolla
+1163,11.3,1976,ford pinto
+1429,8.5,1976,volvo 245
+1787,5.5,1976,plymouth volare premier v8
+1483,8.1,1976,peugeot 504
+1329,8.1,1976,toyota mark ii
+1733,7.0,1976,mercedes-benz 280s
+1987,7.0,1976,cadillac seville
+1839,5.5,1976,chevy c10
+1755,5.5,1976,ford f108
+1703,5.5,1976,dodge d100
+928,13.4,1977,honda accord cvcc
+977,12.8,1977,buick opel isuzu deluxe
+828,15.3,1977,renault 5 gtl
+1043,10.8,1977,plymouth arrow gs
+882,14.2,1977,datsun f-10 hatchback
+1760,7.4,1977,chevrolet caprice classic
+1842,7.2,1977,oldsmobile cutlass supreme
+1878,6.6,1977,dodge monaco brougham
+1948,6.4,1977,mercury cougar brougham
+1597,7.4,1977,chevrolet concours
+1554,8.7,1977,buick skylark
+1647,8.1,1977,plymouth volare custom
+1599,7.9,1977,ford granada
+1914,6.8,1977,pontiac grand prix lj
+1889,6.6,1977,chevrolet monte carlo landau
+1962,6.6,1977,chrysler cordoba
+1966,6.8,1977,ford thunderbird
+880,12.3,1977,volkswagen rabbit custom
+1243,10.4,1977,pontiac sunbird coupe
+1027,11.1,1977,toyota corolla liftback
+1250,10.8,1977,ford mustang ii 2+2
+930,13.0,1977,chevrolet chevette
+941,14.2,1977,dodge colt m/m
+900,12.8,1977,subaru dl
+993,13.0,1977,volkswagen dasher
+1277,9.4,1977,datsun 810
+1179,9.1,1977,bmw 320i
+1234,9.1,1977,mazda rx-4
+900,18.3,1978,volkswagen rabbit custom diesel
+816,15.3,1978,ford fiesta
+900,13.9,1978,mazda glc deluxe
+939,16.8,1978,datsun b210 gx
+816,15.3,1978,honda civic cvcc
+1526,8.5,1978,oldsmobile cutlass salon brougham
+1694,8.2,1978,dodge diplomat
+1619,8.6,1978,mercury monarch ghia
+1603,8.2,1978,pontiac phoenix lj
+1431,8.7,1978,chevrolet malibu
+1345,8.6,1978,ford fairmont (auto)
+1234,10.7,1978,ford fairmont (man)
+1556,8.7,1978,plymouth volare
+1456,8.2,1978,amc concord
+1533,8.8,1978,buick century special
+1393,8.8,1978,mercury zephyr
+1642,7.9,1978,dodge aspen
+1547,7.7,1978,amc concord d/l
+1554,8.2,1978,chevrolet monte carlo landau
+1563,7.5,1978,buick regal sport coupe (turbo)
+1454,7.7,1978,ford futura
+1851,7.4,1978,dodge magnum xe
+977,12.8,1978,chevrolet chevette
+1161,11.7,1978,toyota corona
+1043,11.6,1978,datsun 510
+1012,13.1,1978,dodge omni
+1141,9.0,1978,toyota celica gt liftback
+1245,9.9,1978,plymouth sapporo
+1295,10.1,1978,oldsmobile starfire sx
+1091,10.2,1978,datsun 200-sx
+1284,8.6,1978,audi 5000
+1424,7.2,1978,volvo 264gl
+1268,9.2,1978,saab 99gle
+1547,6.9,1978,peugeot 604sl
+903,13.4,1978,volkswagen scirocco
+968,12.5,1978,honda accord lx
+1472,9.1,1979,pontiac lemans v6
+1356,8.4,1979,mercury zephyr 6
+1311,9.5,1979,ford fairmont 4
+1481,8.6,1979,amc concord dl 6
+1524,8.8,1979,dodge aspen 6
+1742,7.2,1979,chevrolet caprice classic
+1690,7.5,1979,ford ltd landau
+1794,7.0,1979,mercury grand marquis
+1737,7.7,1979,dodge st. regis
+1978,7.2,1979,buick estate wagon (sw)
+1839,6.6,1979,ford country squire (sw)
+1635,8.2,1979,chevrolet malibu classic (sw)
+1787,7.9,1979,chrysler lebaron town @ country (sw)
+873,13.6,1979,vw rabbit custom
+896,14.5,1979,maxda glc deluxe
+869,15.2,1979,dodge colt hatchback custom
+1211,11.6,1979,amc spirit dl
+1601,10.8,1979,mercedes benz 300d
+1769,9.8,1979,cadillac eldorado
+1447,11.6,1979,peugeot 504
+1551,10.2,1979,oldsmobile cutlass salon brougham
+998,14.5,1979,plymouth horizon
+975,14.7,1979,plymouth horizon tc3
+916,13.5,1979,datsun 210
+966,15.9,1979,fiat strada custom
+1211,12.1,1979,buick skylark limited
+1177,12.2,1979,chevrolet citation
+1225,11.4,1979,oldsmobile omega brougham
+1159,14.2,1979,pontiac phoenix
+973,17.6,1980,vw rabbit
+893,16.2,1980,toyota corolla tercel
+962,13.6,1980,chevrolet chevette
+916,15.8,1980,datsun 310
+1215,11.9,1980,chevrolet citation
+1302,11.2,1980,ford fairmont
+1362,10.3,1980,amc concord
+1534,8.1,1980,dodge aspen
+992,14.6,1980,audi 4000
+1230,12.7,1980,toyota corona liftback
+1153,13.3,1980,mazda 626
+1104,15.7,1980,datsun 510 hatchback
+1027,13.7,1980,toyota corolla
+957,19.8,1980,mazda glc
+1270,11.9,1980,dodge colt
+957,17.3,1980,datsun 210
+946,18.8,1980,vw rabbit c (diesel)
+1059,18.5,1980,vw dasher (diesel)
+1338,15.5,1980,audi 5000s (diesel)
+1474,12.8,1980,mercedes-benz 240d
+839,19.0,1980,honda civic 1500 gl
+832,17.4,1980,renault lecar deluxe
+973,14.4,1980,subaru dl
+837,12.7,1980,vokswagen rabbit
+1320,13.9,1980,datsun 280-zx
+1098,10.1,1980,mazda rx-7 gs
+1134,14.9,1980,triumph tr7 coupe
+1318,10.0,1980,ford mustang cobra
+1039,13.8,1980,honda accord
+1129,11.6,1981,plymouth reliant
+1195,11.3,1981,buick skylark
+1188,11.0,1981,dodge aries wagon (sw)
+1236,10.0,1981,chevrolet citation
+1082,12.8,1981,plymouth reliant
+796,16.6,1981,toyota starlet
+850,16.6,1981,plymouth champ
+798,14.9,1981,honda civic 1300
+937,13.7,1981,subaru
+896,15.7,1981,datsun 210 mpg
+930,16.0,1981,toyota tercel
+900,14.5,1981,mazda glc 4
+1005,14.8,1981,plymouth horizon 4
+928,14.6,1981,ford escort 4w
+1080,12.7,1981,ford escort 2h
+993,14.0,1981,volkswagen jetta
+1052,14.7,1981,renault 18i
+1002,14.3,1981,honda prelude
+1066,13.8,1981,toyota corolla
+1186,14.0,1981,datsun 200sx
+1195,13.4,1981,mazda 626
+1465,11.9,1981,peugeot 505s turbo diesel
+1433,13.1,1981,volvo diesel
+1315,10.8,1981,toyota cressida
+1329,10.3,1981,datsun 810 maxima
+1549,9.5,1981,buick century
+1690,11.3,1981,oldsmobile cutlass ls
+1388,8.6,1981,ford granada gl
+1572,7.5,1981,chrysler lebaron salon
+1182,11.9,1982,chevrolet cavalier
+1197,11.5,1982,chevrolet cavalier wagon
+1086,14.5,1982,chevrolet cavalier 2-door
+1168,13.2,1982,pontiac j2000 se hatchback
+1145,12.3,1982,dodge aries se
+1241,11.5,1982,pontiac phoenix
+1300,10.2,1982,ford fairmont futura
+1377,9.8,1982,amc concord dl
+898,15.3,1982,volkswagen rabbit l
+919,15.7,1982,mazda glc custom l
+894,13.2,1982,mazda glc custom
+964,16.2,1982,plymouth horizon miser
+964,15.3,1982,mercury lynx l
+980,15.3,1982,nissan stanza xe
+1000,15.3,1982,honda accord
+1018,14.5,1982,toyota corolla
+891,16.2,1982,honda civic
+891,13.6,1982,honda civic (auto)
+905,16.2,1982,datsun 310 gx
+1336,10.6,1982,buick century limited
+1368,16.2,1982,oldsmobile cutlass ciera (diesel)
+1173,11.1,1982,chrysler lebaron medallion
+1286,9.4,1982,ford granada l
+1209,13.6,1982,toyota celica gt
+1075,15.3,1982,dodge charger 2.2
+1338,11.5,1982,chevrolet camaro
+1266,11.5,1982,ford mustang gl
+966,18.7,1982,vw pickup
+1041,13.6,1982,dodge rampage
+1191,11.9,1982,ford ranger
+1234,13.2,1982,chevy s-10

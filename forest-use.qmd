@@ -1,0 +1,206 @@
+---
+title: "ランダムフォレストを使う"
+subtitle: "手法の比較と、特徴量の重要度"
+---
+
+```{python}
+#| echo: false
+import json
+from tools.figures import *
+from tools.lecture import *
+
+results = json.load(open("data/bike-results.json"))
+NAMES = {"line": "linear regression", "tree": "one tree (depth 4)", "knn": "k-NN (standardized)", "forest": "random forest"}
+bike = load("bike")
+_, asked = forest_days()
+```
+
+## ワークシート：5本の木をたどる {.badge-practice}
+
+[**ワークシート（A4・2枚）**](pdf/worksheet-forest-use.pdf){target="_blank"}
+
+1. 1日を選んで5本の木をすべてたどり、平均を計算
+2. グループで5日分を集計し、答え合わせ
+3. どの特徴量が効いているかを予想
+
+
+## 答え合わせ {#peek-answers}
+
+```{python}
+#| echo: false
+#| output: asis
+markdown_table(["", *"ABCDE"], [["気温", *[f"{t:.1f} ℃" for t in asked.temp]], ["休日か", *["休日" if d else "平日" for d in asked.dayoff]], ["**実際の貸出数**", *[f"**{r}**" for r in asked.rides]]])
+```
+
+- 5本のうち、いちばん当たった木は日によって違う
+- どの木が当たるかは、答えを見るまで分からない
+
+
+## 同じデータで、手法を比べる {#peek-compare}
+
+自転車の貸出数を、気温・休日か・晴れか・湿度・風速の5つから予測
+
+```{python}
+#| echo: false
+#| fig-align: center
+errors(["always the overall mean", *NAMES.values()], [results["mean"], *[results["models"][k] for k in NAMES]], highlight=["random forest"], size=(9.5, 4))
+```
+
+::: {.caption-note}
+学習に使っていない日で採点
+:::
+
+
+## 関係のない特徴量を混ぜても、崩れにくい {#peek-noise}
+
+でたらめな数字の列を10本足した結果
+
+```{python}
+#| echo: false
+#| output: asis
+markdown_table(["手法", "5つの特徴量", "＋ でたらめな列10本", "増えたずれ"],
+               [[f"**{n}**", results["models"][k], results["noise"][k], f"**{results['noise'][k] - results['models'][k]:+d}**"] for k, n in (("line", "線形回帰"), ("tree", "木1本"), ("knn", "k-NN"), ("forest", "ランダムフォレスト"))])
+```
+
+- [k-NN は、どの特徴量も同じ重さで足す](knn-scale.qmd#peek-random){.peek}ので、でたらめな列に振り回される
+- 木は、二乗誤差がよく減る質問を選ぶので、でたらめな列はあまり使われない
+
+
+## どの特徴量が効いているか、どう調べる？ {#peek-question}
+
+- 線形回帰なら、[係数を見れば分かる](line-use.qmd#peek-multiple){.peek}
+- ランダムフォレストは木が何百本もあるので、1つずつは読めない
+
+::: {.callout-important title="質問"}
+予測を作り直さずに、「気温がどれだけ役に立っているか」を調べるには、どうすればよいか
+:::
+
+
+## 並べ替え重要度（[Permutation Importance]{.en}） {#peek-permutation}
+
+1つの列の値を、日の間ででたらめに入れ替えて、予測がどれだけ悪くなるかを見る
+
+| | 気温 | 休日か | 実際の貸出数 |
+|---|:--:|:--:|:--:|
+| 1日目 | 5 ℃ → **26 ℃** | 平日 | 120 |
+| 2日目 | 26 ℃ → **14 ℃** | 休日 | 2224 |
+| 3日目 | 14 ℃ → **5 ℃** | 平日 | 640 |
+
+::: {.caption-note}
+説明用の例
+:::
+
+- 大きく悪くなる：その特徴量に頼っていた
+- 変わらない：その特徴量がなくても困らない
+
+
+## 気温と休日が、よく効いている {#peek-importance}
+
+```{python}
+#| echo: false
+#| fig-align: center
+label = {"temp": "temperature", "dayoff": "day off", "clear": "clear sky", "humidity": "humidity", "wind": "wind speed", "random": "random numbers"}
+order = sorted(results["importance"], key=results["importance"].get, reverse=True)
+errors([label[k] for k in order], [max(0, results["importance"][k]) for k in order], xlabel="Increase of the mean absolute error (rentals)", size=(9.5, 4.2))
+```
+
+::: {.caption-note}
+random numbers：比べるために入れた、でたらめな数字の列
+:::
+
+
+## 重要度は、原因を表すわけではない {.badge-important}
+
+- 重要度が示すのは、**この予測が何に頼っているか**
+   - 「気温を上げれば貸出が増える」とまでは言えない
+- 似た特徴量が2つあると、片方を入れ替えてももう片方が補う
+   - どちらの重要度も小さく出る
+- 重要度が低いからといって、関係がないとは限らない
+
+
+## 範囲の外は、苦手なまま {#peek-outside}
+
+20 ℃ 未満の日だけで学習し、もっと暖かい日を予測
+
+```{python}
+#| echo: false
+#| fig-align: center
+out = results["outside"]
+fig, ax = plt.subplots(figsize=(9.4, 4.4))
+ax.axvspan(20, 33, color="#eef2f6")
+ax.scatter(bike.temp, bike.rides, s=10, color=NEGATIVE, alpha=0.35)
+ax.plot(out["temp"], out["line"], color="black", linewidth=2.5, label="linear regression")
+ax.plot(out["temp"], out["forest"], color=POSITIVE, linewidth=3.5, label="random forest")
+ax.set_xlabel("Mean temperature (°C)")
+ax.set_ylabel("Rentals")
+ax.set_xlim(-6, 33)
+ax.grid(alpha=0.3)
+ax.legend(frameon=False, loc="upper left")
+fig.tight_layout()
+plt.show()
+```
+
+- [木は、範囲の外では端の平均を答え続ける](regression-tree.qmd#peek-steps){.peek}
+   - 木をいくら平均しても、同じことが起きる
+- 記録にない暑さや寒さが来るなら、直線のほうがましなこともある
+
+
+## 手法の選び方 {#peek-choose}
+
+| 大事にしたいこと | 手法 |
+|---|---|
+| 理由を一言で説明したい | 線形回帰、浅い木 |
+| 範囲の外も予測したい | 線形回帰（外挿の限界に注意） |
+| 似た例を示して納得してもらいたい | k-NN |
+| 手間をかけずに、よく当てたい | ランダムフォレスト |
+
+::: {.takeaway}
+まず平均と線形回帰を試し、それよりどれだけ良くなるかで判断する
+:::
+
+
+## まとめ
+
+- ランダムフォレストは、単位をそろえなくてよく、関係のない特徴量にも強い
+- **並べ替え重要度**：1つの列を入れ替えて、予測がどれだけ悪くなるかを見る方法
+   - 予測が何に頼っているかを表す。原因を表すわけではない
+- 範囲の外は予測できない
+
+
+## （参考）Python で使う
+
+[bike.csv](data/bike.csv) を作業フォルダ（Python を実行するフォルダ）に置く。
+
+```{python}
+#| echo: true
+#| eval: false
+import pandas as pd    # pip install pandas
+
+bike = pd.read_csv("bike.csv")
+```
+
+```{python}
+#| echo: false
+import pandas as pd
+bike = pd.read_csv("data/bike.csv")
+```
+
+```{python}
+#| echo: true
+from sklearn.ensemble import RandomForestRegressor    # pip install scikit-learn
+from sklearn.inspection import permutation_importance
+from sklearn.model_selection import train_test_split
+
+features = ["temp", "dayoff", "clear", "humidity", "wind"]
+train, test = train_test_split(bike, test_size=0.2, random_state=0)
+
+forest = RandomForestRegressor(200, max_features=0.5, random_state=0)
+forest.fit(train[features], train["rides"])
+error = (forest.predict(test[features]) - test["rides"]).abs().mean()
+print(f"mean absolute error {error:.0f}")
+
+result = permutation_importance(forest, test[features], test["rides"], random_state=0,
+                                scoring="neg_mean_absolute_error")
+for name, value in zip(features, result.importances_mean):
+    print(f"{name:9s} {value:.0f}")
+```

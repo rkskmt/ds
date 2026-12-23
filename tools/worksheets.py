@@ -23,7 +23,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from lecture import counts, load, nearest
+from lecture import counts, draw_sheet, forest_days, grow_mean, load, nearest
 
 ROOT = Path(__file__).resolve().parent.parent
 SOURCE, OUT = ROOT / "worksheets", ROOT / "pdf"
@@ -297,6 +297,197 @@ def scale_std_table():
                  [[r.no, r.rides, *[None] * 5] for r in days.itertuples()])
 
 
+# ---- introduction -----------------------------------------------------------
+
+def halves(head, rows, parts=2):
+    """A long table cut into columns, with a heavier rule under every fifth row."""
+    size = -(-len(rows) // parts)
+    out = []
+    for i in range(0, len(rows), size):
+        body = table(head, rows[i:i + size]).split("<tr>")
+        for k in range(6, len(body), 5):
+            body[k] = "RULE" + body[k]
+        out.append("<tr>".join(body).replace("<tr>RULE", '<tr class="rule">'))
+    return f'<div class="days" style="grid-template-columns: repeat({parts}, 1fr)">' + "".join(out) + "</div>"
+
+
+def house_table():
+    d = load("sheet-house")
+    d = d[d.known == 1]
+    return halves(["駅まで (m)", "築年数", "コンビニ", "価格"], [[f"{r.station:,}", f"{r.age:g}", r.shops, f"{r.price:.1f}"] for r in d.itertuples()])
+
+
+def house_asked():
+    d = load("sheet-house")
+    return table(["", "駅まで (m)", "築年数", "コンビニ", "予想した価格", "実際の価格", "誤差"],
+                 [[f"{r.no:.0f}", f"{r.station:,}", f"{r.age:g}", r.shops, None, None, None] for r in d[d.known == 0].itertuples()])
+
+
+# ---- lines ------------------------------------------------------------------
+
+def car_scatter(d, label, height):
+    return scatter(d.weight.values, d.economy.values, np.ones(len(d), bool), (700, 2400), (2, 20), 100, 2,
+                   f"Weight (kg), {label}", "Fuel economy (km/L)", (180, height))
+
+
+def car_ten():
+    return car_scatter(load("sheet-car")[:10], "10 cars", 104)
+
+
+def car_hundred():
+    return car_scatter(load("sheet-car"), "100 cars", 120)
+
+
+def car_table():
+    d = load("sheet-car")[:10].sort_values("weight")
+    return table(["重さ (kg)", *d.weight], [["実際の燃費", *d.economy], ["直線の予測", *[None] * 10], ["ずれ", *[None] * 10], ["ずれの二乗", *[None] * 10]])
+
+
+def sprint(events, xlim, ylim, xstep, ystep, height):
+    d = load("sprint")
+    d = d[d.event.isin(events)]
+    return scatter(d.year.values, d.time.values, (d.event == "men").values, xlim, ylim, xstep, ystep, "Year", "Winning time (s)", (180, height), marker="s")
+
+
+def sprint_men():
+    return sprint(["men"], (1890, 2050), (9, 12.5), 10, 0.5, 96)
+
+
+def sprint_both():
+    return sprint(["men", "women"], (1850, 2500), (6, 13), 50, 1, 100)
+
+
+# ---- regression tree --------------------------------------------------------
+
+def concrete_sorted(by, head):
+    d = load("sheet-concrete")[:40].sort_values([by, "strength"], kind="stable")
+    total = d.strength.cumsum()
+    rows = [[i + 1, a, s, t] for i, (a, s, t) in enumerate(zip(d[by], d.strength, total))]
+    return halves(["個数", head, "強さ", "強さの累計"], rows)
+
+
+def concrete_total():
+    return str(load("sheet-concrete")[:40].strength.sum())
+
+
+def concrete_age():
+    return concrete_sorted("age", "日数")
+
+
+def concrete_cement():
+    return concrete_sorted("cement", "セメント")
+
+
+def concrete_list():
+    d = load("sheet-concrete")[:40].sort_values(["cement", "age"], kind="stable")
+    return halves(["セメント", "日数", "強さ"], [[r.cement, r.age, r.strength] for r in d.itertuples()], parts=4)
+
+
+def concrete_asked():
+    d = load("sheet-concrete")[40:]
+    return table(["", "セメント", "日数", "予測", "実際", "誤差"], [[n, r.cement, r.age, None, None, None] for n, r in zip("ABCD", d.itertuples())])
+
+
+# ---- random forest: a different sheet for every student ---------------------
+
+def forest_scatter():
+    d = draw_sheet(forest_days()[0], current)
+    return scatter(d.temp.values, d.rides.values, np.ones(len(d), bool), (-6, 34), (0, 3500), 2, 500, "Mean temperature (°C)", "Rentals", (180, 74))
+
+
+def forest_table():
+    d = draw_sheet(forest_days()[0], current)
+    return halves(["個数", "気温", "貸出数", "累計"], [[i + 1, f"{r.temp:.1f}", r.rides, c] for i, (r, c) in enumerate(zip(d.itertuples(), d.rides.cumsum()))], parts=3)
+
+
+def forest_asked():
+    asked = forest_days()[1]
+    return table(["予測する日", *[f"{n}（{t:.1f} ℃）" for n, t in zip("ABCDE", asked.temp)]],
+                 [["この紙の予測", *[None] * 5], ["グループの平均", *[None] * 5], ["クラスの平均", *[None] * 5], ["実際", *[None] * 5]])
+
+
+TREE_FEATURES = ["temp", "dayoff", "clear", "humidity", "wind"]
+
+
+def small_forest():
+    """Five trees of depth 3 on the rental bikes, each on its own draw of days and features."""
+    days, _ = forest_days()
+    X, y = days[TREE_FEATURES].values.astype(float), days.rides.values.astype(float)
+    trees = []
+    for k in range(5):
+        rng = np.random.default_rng(k)
+        rows = rng.integers(0, len(y), len(y))
+        trees.append(grow_mean(X[rows], y[rows], 3, pick=lambda: sorted(rng.permutation(5)[:3]), min_leaf=20))
+    return trees
+
+
+def question(f, t):
+    if f == 1:
+        return "workday?"
+    if f == 2:
+        return "not clear?"
+    return {0: "temp < {:.1f}", 3: "humidity < {:.0f}", 4: "wind < {:.1f}"}[f].format(t)
+
+
+def tree_drawing(tree, title):
+    fig, ax = plt.subplots(figsize=(88 * MM, 70 * MM))
+    ax.axis("off")
+
+    def draw(node, x, level, half):
+        y = -level
+        if isinstance(node, tuple):
+            for child, dx, word in ((node[2], -half, "yes"), (node[3], half, "no")):
+                ax.plot([x, x + dx], [y, y - 1], color="black", linewidth=0.8, zorder=1)
+                if level < 2:
+                    ax.text(x + dx * 0.55, y - 0.5, word, ha="right" if dx < 0 else "left", va="bottom", fontsize=7.5)
+                draw(child, x + dx, level + 1, half / 2)
+            ax.text(x, y, question(node[0], node[1]), ha="center", va="center", fontsize=7.4 if level < 2 else 6.4, zorder=3,
+                    bbox=dict(boxstyle="square,pad=0.28", facecolor="white", edgecolor="black", linewidth=0.8))
+        else:
+            ax.text(x, y, f"{node:.0f}", ha="center", va="center", fontsize=9, fontweight="bold", zorder=3,
+                    bbox=dict(boxstyle="square,pad=0.15", facecolor="white", edgecolor="white"))
+
+    draw(tree, 0, 0, 1)
+    ax.set_xlim(-2, 2)
+    ax.set_ylim(-3.3, 0.55)
+    ax.text(-2, 0.35, title, fontsize=9, fontweight="bold", va="center")
+    fig.subplots_adjust(0, 0, 1, 1)
+    return svg(fig)
+
+
+def five_trees():
+    trees = "".join(tree_drawing(t, f"Tree {i + 1}") for i, t in enumerate(small_forest()))
+    return f'<div class="trees">{trees}</div>'
+
+
+def forest_use_asked():
+    asked = forest_days()[1]
+    return table(["", "気温", "休日か", "天気", "湿度 (%)", "風速"],
+                 [[n, f"{r.temp:.1f}", yes(r.dayoff, "休日", "平日"), yes(r.clear, "晴れ", "その他"), r.humidity, f"{r.wind:.1f}"] for n, r in zip("ABCDE", asked.itertuples())])
+
+
+# ---- bakery -----------------------------------------------------------------
+
+DAYS = "月火水木金土日"
+
+
+def bakery_table():
+    d = load("sheet-bakery")[:70]
+    return halves(["日付", "曜日", "祝日", "セール", "気温", "雨", "売上"],
+                  [[r.date[5:].replace("-", "/"), DAYS[r.weekday], "祝" if r.holiday else "", "○" if r.promotion else "", f"{r.temp:.0f}", f"{r.rain:.0f}", r.sales] for r in d.itertuples()])
+
+
+def bakery_week():
+    d = load("sheet-bakery")[70:]
+    return table(["日付", "曜日", "祝日", "セール", "気温", "雨", "先週の<br>同じ曜日", "予想", "実際", "誤差"],
+                 [[r.date[5:].replace("-", "/"), DAYS[r.weekday], "祝" if r.holiday else "", "○" if r.promotion else "", f"{r.temp:.0f}", f"{r.rain:.0f}", r.lastweek, None, None, None] for r in d.itertuples()])
+
+
+def bakery_log():
+    marks = ["曜日", "月", "祝日", "学校", "セール", "気温", "雨", "先週", "4週間"]
+    return table(["回", *marks, "深さ", "本数", "訓練", "検証"], [[i, *[None] * 13] for i in range(1, 13)])
+
+
 # ---- Markdown -> PDF ----------------------------------------------------------
 
 def chromium():
@@ -312,15 +503,28 @@ def chromium():
     raise FileNotFoundError("no Chromium: run `quarto install chromium`, or set CSK_CHROME")
 
 
+current = 1  # number of the copy being made, for a sheet that differs from student to student
+
+
 def fill(name):
+    """Title and Markdown of a worksheet. `copies: n` in its header makes n numbered sheets."""
+    global current
     text = (SOURCE / f"{name}.md").read_text(encoding="utf-8")
     title = re.search(r"^title: (.+)$", text, re.M).group(1)
-    body = text.split("---\n", 2)[2]
+    copies = re.search(r"^copies: (\d+)$", text, re.M)
+    pages = []
+    for current in range(1, int(copies.group(1)) + 1 if copies else 2):
+        heading = title.replace("{{number}}", str(current))
+        pages.append(fill_page(heading, text.split("---\n", 2)[2]))
+    return title, "\n\n::: page-break\n:::\n\n".join(pages)
+
+
+def fill_page(title, body):
     for part in re.findall(r"\{\{(\w+)\}\}", body):
         html = globals()[part]()
-        inline = part in ("scale_target", "scale_std")
+        inline = part in ("scale_target", "scale_std", "concrete_total")
         body = body.replace("{{" + part + "}}", html if inline else f"```{{=html}}\n{html}\n```")
-    return title, f"# {title}\n\n" + '```{=html}\n<div class="name"><span>番号</span><span>名前</span></div>\n```\n\n' + body
+    return f"# {title}\n\n" + '```{=html}\n<div class="name"><span>番号</span><span>名前</span></div>\n```\n\n' + body
 
 
 def build(name, title, markdown, chrome):

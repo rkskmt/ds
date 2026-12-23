@@ -1,0 +1,251 @@
+---
+title: "直線を使う"
+subtitle: "傾き、外挿、曲線"
+---
+
+```{python}
+#| echo: false
+import json
+from tools.figures import *
+from tools.lecture import *
+
+sprint = load("sprint")
+men, women = (sprint[sprint.event == e] for e in ("men", "women"))
+line = {n: np.polyfit(d.year, d.time, 1) for n, d in (("men", men), ("women", women))}
+at = lambda n, year: float(np.polyval(line[n], year))
+zero = -line["men"][1] / line["men"][0]
+cross = (line["women"][1] - line["men"][1]) / (line["men"][0] - line["women"][0])
+past, future = men[men.year <= 1996], men[men.year > 1996]
+scaled = lambda year: (np.asarray(year, float) - 1950) / 50
+curve = {d: np.polyfit(scaled(past.year), past.time, d) for d in (1, 2, 3, 5, 9)}
+miss = lambda d, data: float(np.abs(np.polyval(curve[d], scaled(data.year)) - data.time).mean())
+
+def axes_for(ax):
+    ax.set_xlabel("Year")
+    ax.set_ylabel("Winning time (s)")
+    ax.grid(alpha=0.3)
+```
+
+## 100m走の優勝記録は、縮み続けている {#peek-men}
+
+```{python}
+#| echo: false
+#| fig-align: center
+fig, ax = plt.subplots(figsize=(9, 4.4))
+ax.scatter(men.year, men.time, s=40, color=POSITIVE)
+ax.plot([1890, 2030], [at("men", 1890), at("men", 2030)], color=LINE, linewidth=3)
+axes_for(ax)
+fig.tight_layout()
+plt.show()
+```
+
+::: {.caption-note}
+オリンピック男子100mの30大会　出典：Wikipedia（英語版）の各大会のページ
+:::
+
+
+## 傾きを読む {#peek-slope}
+
+```{python}
+#| echo: false
+#| output: asis
+a = line["men"][0]
+print(f"- 最小二乗法の直線の傾き：約 ${a:.4f}$ 秒／年")
+print(f"   - 4年ごとの大会で、約 {-a * 4:.2f} 秒ずつ縮む")
+print(f"- 次の2028年大会の予測：約 {at('men', 2028):.1f} 秒")
+```
+
+::: {.callout-important title="質問"}
+- 2050年の予測は信じられるか
+- 2100年ならどうか
+:::
+
+
+## ワークシート：未来の記録を予測する {.badge-practice}
+
+[**ワークシート（A4・2枚）**](pdf/worksheet-line-use.pdf){target="_blank"}
+
+1. 直線を引いて傾きを読み、2028年と2050年を予測
+2. 男子と女子の直線を2500年まで伸ばし、交わる年を記入
+3. どの年までの予測なら人に話してよいかを決定
+
+
+## 直線を伸ばし続けると {#peek-extend}
+
+```{python}
+#| echo: false
+#| fig-align: center
+fig, ax = plt.subplots(figsize=(10.5, 4.4))
+years = np.array([1890, 3000])
+ax.scatter(men.year, men.time, s=22, color=POSITIVE, zorder=3)
+ax.plot(years, [at("men", y) for y in years], color=LINE, linewidth=3)
+ax.axhline(0, color="black", linewidth=1.2)
+ax.plot(zero, 0, "o", color="black", markersize=10, zorder=4)
+ax.annotate(f"0 seconds in {zero:.0f}", (zero, 0), textcoords="offset points", xytext=(-10, 16), ha="right", fontweight="bold")
+axes_for(ax)
+fig.tight_layout()
+plt.show()
+```
+
+- 直線は「記録が 0 秒になる年」を答えてしまう
+- その先は、スタートする前にゴールすることになる
+
+
+## 外挿（[Extrapolation]{.en}） {#peek-extrapolation}
+
+- **外挿**：データのある範囲の外を予測すること
+- 直線が合うと確かめたのは、データのある範囲の中だけ
+   - 外でも同じ傾きが続く保証はない
+
+| | 範囲の中 | 範囲の外 |
+|---|---|---|
+| 100m走 | 1896〜2024年 | 2100年、2829年 |
+| [車の燃費](linear-regression.qmd#peek-all){.peek} | 730〜2330 kg | 3000 kg のトラック（燃費がマイナスになる） |
+
+
+## 男子と女子の直線は、いつか交わる {#peek-cross}
+
+```{python}
+#| echo: false
+#| fig-align: center
+fig, ax = plt.subplots(figsize=(10.5, 4.5))
+for name, d, color, marker in (("men", men, POSITIVE, "o"), ("women", women, NEGATIVE, "s")):
+    ax.scatter(d.year, d.time, s=26, marker=marker, facecolor=color if name == "men" else "white", edgecolor=color, zorder=3, label=name)
+    ax.plot([1890, 2500], [at(name, 1890), at(name, 2500)], color=color, linewidth=2)
+ax.plot(cross, at("men", cross), "o", color=LINE, markersize=13, zorder=4)
+ax.annotate(f"{cross:.0f}", (cross, at("men", cross)), textcoords="offset points", xytext=(0, 16), ha="center", color=LINE, fontweight="bold")
+axes_for(ax)
+ax.legend(frameon=False)
+fig.tight_layout()
+plt.show()
+```
+
+::: {.callout-important title="質問"}
+「この年から、女子の優勝記録が男子より速くなる」という主張の、どこがおかしいか
+:::
+
+
+## 曲線なら、もっとよく合う {#peek-curves}
+
+1996年までの記録に、次数の違う式を当てはめる
+
+```{python}
+#| echo: false
+#| fig-align: center
+fig, axes = plt.subplots(1, 3, figsize=(13, 4.2), sharey=True)
+grid = np.linspace(1896, 1996, 300)
+for ax, d in zip(axes, (1, 3, 9)):
+    ax.plot(grid, np.polyval(curve[d], scaled(grid)), color=LINE, linewidth=3)
+    ax.scatter(past.year, past.time, s=26, color=POSITIVE, zorder=3)
+    ax.set_title(f"degree {d}")
+    axes_for(ax)
+axes[0].set_ylim(9.4, 12.4)
+fig.tight_layout()
+plt.show()
+```
+
+- **次数（[degree]{.en}）**：$x$ を何乗まで使うか
+   - 1次は直線 $ax+b$、2次は $ax^2+bx+c$
+- 次数を上げるほど、曲線は点の近くを通る
+
+
+## 未来を予測させると {#peek-curves-future}
+
+```{python}
+#| echo: false
+#| fig-align: center
+fig, axes = plt.subplots(1, 3, figsize=(13, 4.2), sharey=True)
+grid = np.linspace(1896, 2026, 400)
+for ax, d in zip(axes, (1, 3, 9)):
+    ax.axvspan(1998, 2026, color="#eef2f6")
+    ax.plot(grid, np.polyval(curve[d], scaled(grid)), color=LINE, linewidth=3)
+    ax.scatter(past.year, past.time, s=26, color=POSITIVE, zorder=3)
+    ax.scatter(future.year, future.time, s=34, facecolor="white", edgecolor="black", zorder=3)
+    ax.set_title(f"degree {d}")
+    axes_for(ax)
+axes[0].set_ylim(8, 13)
+fig.tight_layout()
+plt.show()
+```
+
+```{python}
+#| echo: false
+#| output: asis
+markdown_table(["次数", *curve], [["1996年までのずれ（秒）", *[f"{miss(d, past):.2f}" for d in curve]], ["**2000年からのずれ（秒）**", *[f"**{miss(d, future):.2f}**" for d in curve]]])
+```
+
+::: {.caption-note}
+白い点：2000年からの7大会。式を作るときには使っていない
+:::
+
+
+## 過学習は、回帰でも起きる {#peek-overfit}
+
+- 次数を上げると、[作ったデータの細部まで覚え込む](overfitting.qmd#peek-overfitting){.peek}
+   - 作ったデータのずれは小さくなる
+   - 新しいデータのずれは、桁違いに大きくなる
+- 木の**深さ**と、式の**次数**は、同じ役割をしている
+
+::: {.takeaway}
+複雑さは、使っていないデータで選ぶ
+:::
+
+
+## 手がかりが2つ以上でも、足し算で予測できる {#peek-multiple}
+
+[レンタル自転車](knn.qmd#peek-dayoff){.peek}の貸出数を、気温と休日かどうかから予測する式
+
+```{python}
+#| echo: false
+#| output: asis
+two = json.load(open("data/bike-results.json"))["two_features"]
+print(f"$$\\text{{貸出数}}\\approx {two['temp']}\\times\\text{{気温}}+{two['dayoff']}\\times\\text{{休日}}{two['constant']:+d}$$")
+print()
+print(f"- 気温が 1 ℃ 上がると、約 {two['temp']} 台増える")
+print(f"- 休日（1）は、平日（0）より約 {two['dayoff']} 台多い")
+```
+
+- **重回帰（[multiple regression]{.en}）**：手がかりが2つ以上の線形回帰
+- 係数を見れば、どの手がかりがどれだけ効くかを読める
+
+
+## まとめ
+
+- 傾きから「1年でどれだけ変わるか」を読める
+- **外挿**：データの範囲の外を予測すること。当たる保証はない
+- 次数を上げると、作ったデータには合うが、新しいデータでは大きくはずれる
+- **重回帰**：手がかりが2つ以上の線形回帰
+
+
+## （参考）Python で未来を予測する
+
+[sprint.csv](data/sprint.csv) を作業フォルダ（Python を実行するフォルダ）に置く。
+
+```{python}
+#| echo: true
+#| eval: false
+import pandas as pd    # pip install pandas
+
+sprint = pd.read_csv("sprint.csv")
+```
+
+```{python}
+#| echo: false
+import pandas as pd
+sprint = pd.read_csv("data/sprint.csv")
+```
+
+```{python}
+#| echo: true
+import numpy as np
+
+men = sprint[sprint["event"] == "men"]
+past, future = men[men["year"] <= 1996], men[men["year"] > 1996]
+
+for degree in [1, 2, 3, 5]:
+    # 1950年を 0、50年を 1 とする（大きな数の何乗も計算すると誤差が出るため）
+    curve = np.polyfit((past["year"] - 1950) / 50, past["time"], degree)
+    guess = np.polyval(curve, (future["year"] - 1950) / 50)
+    error = (guess - future["time"]).abs().mean()
+    print(f"degree {degree}: error after 1996 {error:.2f} s")
+```

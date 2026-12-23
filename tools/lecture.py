@@ -88,6 +88,54 @@ def boxes(tree, box):
     return boxes(left, low) + boxes(right, high)
 
 
+# ---- regression tree ----------------------------------------------------------
+
+def gain(left, right):
+    """How much a cut lowers the squared error: nL nR / n (mean L - mean R)^2."""
+    a, b = len(left), len(right)
+    return a * b / (a + b) * (np.mean(left) - np.mean(right)) ** 2
+
+
+def best_cut(X, y, features=None, min_leaf=1):
+    """(gain, feature, threshold) of the cut that lowers the squared error most, or None."""
+    best = None
+    n = len(y)
+    for f in range(X.shape[1]) if features is None else features:
+        order = np.argsort(X[:, f], kind="stable")
+        x, total = X[order, f], np.cumsum(y[order])
+        for k in range(min_leaf, n - min_leaf + 1):
+            if k in (0, n) or x[k - 1] == x[k]:
+                continue
+            g = k * (n - k) / n * (total[k - 1] / k - (total[-1] - total[k - 1]) / (n - k)) ** 2
+            if best is None or g > best[0] + 1e-9:
+                best = (g, f, float((x[k - 1] + x[k]) / 2))
+    return best
+
+
+def grow_mean(X, y, depth, pick=None, min_leaf=1):
+    """Regression tree as nested tuples (feature, threshold, left, right); a leaf is a mean.
+    `pick()` returns the features a question may use (random forest)."""
+    cut = None if depth == 0 or len(y) < 2 * min_leaf else best_cut(X, y, pick() if pick else None, min_leaf)
+    if cut is None or cut[0] < 1e-9:
+        return float(np.mean(y))
+    _, f, t = cut
+    left = X[:, f] < t
+    return (f, t, grow_mean(X[left], y[left], depth - 1, pick, min_leaf), grow_mean(X[~left], y[~left], depth - 1, pick, min_leaf))
+
+
+def draw_sheet(frame, number, n=30):
+    """The days on worksheet `number` of the class forest: n rows drawn with replacement."""
+    rows = np.random.default_rng(1000 + number).integers(0, len(frame), n)
+    return frame.iloc[rows].sort_values("temp", kind="stable").reset_index(drop=True)
+
+
+def forest_days():
+    """The bike days a forest may use, and the five days the class predicts (not among them)."""
+    bike = load("bike")
+    asked = np.random.default_rng(1).permutation(len(bike))[:5]
+    return bike.drop(index=asked).reset_index(drop=True), bike.iloc[sorted(asked)].reset_index(drop=True)
+
+
 # ---- k-NN regression --------------------------------------------------------
 
 # Distance is the sum of the absolute differences (Manhattan distance): it is

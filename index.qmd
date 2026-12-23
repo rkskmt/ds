@@ -9,23 +9,43 @@
 
 :::: {#lecture-map .lectures}
 
-### 線を引いて分ける {.sec .cat1}
+### はじめに {.sec .cat1}
 ::: {.grid .cat1}
+- [データから予測する<br>（住宅の価格）](introduction.qmd)
+:::
+
+### 線を引いて分ける {.sec .cat2}
+::: {.grid .cat2}
 - [閾値で分類する<br>（迷惑メール）](threshold.qmd)
 - [良い線とは何か<br>（腫瘍の検査）](metrics.qmd)
 :::
 
-### 決定木 {.sec .cat2}
-::: {.grid .cat2}
+### 決定木 {.sec .cat3}
+::: {.grid .cat3}
 - [いちばん良い線を探す<br>（ペンギン）](gini.qmd)
 - [決定木<br>（タイタニック号）](decision-tree.qmd)
 - [過学習<br>（東京の雨）](overfitting.qmd)
 :::
 
-### 数値を予測する {.sec .cat3}
-::: {.grid .cat3}
+### 数値を予測する {.sec .cat4}
+::: {.grid .cat4}
 - [似た日を探して予測する<br>（レンタル自転車）](knn.qmd)
 - [単位をそろえる<br>（レンタル自転車）](knn-scale.qmd)
+- [直線を当てはめる<br>（車の燃費）](linear-regression.qmd)
+- [直線を使う<br>（オリンピックの100m走）](line-use.qmd)
+:::
+
+### ランダムフォレスト {.sec .cat5}
+::: {.grid .cat5}
+- [回帰木<br>（コンクリートの強さ）](regression-tree.qmd)
+- [全員でランダムフォレスト<br>（レンタル自転車）](random-forest.qmd)
+- [ランダムフォレストを使う<br>（レンタル自転車）](forest-use.qmd)
+:::
+
+### 売上を予測する {.sec .cat1}
+::: {.grid .cat1}
+- [売上を予測する<br>（パン屋）](bakery.qmd)
+- [予測の答え合わせ<br>（パン屋）](bakery-final.qmd)
 :::
 
 ::::

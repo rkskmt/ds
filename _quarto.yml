@@ -6,6 +6,7 @@ project:
   resources:
     - "pdf/**"
     - "data/*.csv"
+    - "explorer/**"
     - "favicon.svg"
     - "cluster-index.css"
     - "cluster-index.js"

@@ -1,0 +1,257 @@
+{
+ "days": {
+  "train": 877,
+  "valid": 184,
+  "test": 120
+ },
+ "mean": {
+  "valid": 48.1,
+  "test": 57
+ },
+ "lastweek": {
+  "valid": 27.5,
+  "test": 28.8
+ },
+ "sets": [
+  {
+   "features": [
+    "temp"
+   ],
+   "depth": 0,
+   "trees": 100,
+   "train": 59.2,
+   "valid": 54,
+   "test": 69.6
+  },
+  {
+   "features": [
+    "temp",
+    "rain"
+   ],
+   "depth": 0,
+   "trees": 100,
+   "train": 56.2,
+   "valid": 52.4,
+   "test": 62.2
+  },
+  {
+   "features": [
+    "weekday"
+   ],
+   "depth": 0,
+   "trees": 100,
+   "train": 36.8,
+   "valid": 40.7,
+   "test": 53.6
+  },
+  {
+   "features": [
+    "weekday",
+    "holiday"
+   ],
+   "depth": 0,
+   "trees": 100,
+   "train": 36.1,
+   "valid": 42.6,
+   "test": 54.7
+  },
+  {
+   "features": [
+    "weekday",
+    "holiday",
+    "lastweek"
+   ],
+   "depth": 0,
+   "trees": 100,
+   "train": 24.9,
+   "valid": 30.8,
+   "test": 37.6
+  },
+  {
+   "features": [
+    "weekday",
+    "holiday",
+    "recent"
+   ],
+   "depth": 0,
+   "trees": 100,
+   "train": 21.9,
+   "valid": 21.6,
+   "test": 24.2
+  },
+  {
+   "features": [
+    "weekday",
+    "holiday",
+    "recent",
+    "temp",
+    "rain"
+   ],
+   "depth": 0,
+   "trees": 100,
+   "train": 18.7,
+   "valid": 23.5,
+   "test": 29.8
+  },
+  {
+   "features": [
+    "weekday",
+    "month",
+    "holiday",
+    "school",
+    "promotion",
+    "temp",
+    "rain",
+    "lastweek",
+    "recent"
+   ],
+   "depth": 0,
+   "trees": 100,
+   "train": 17.4,
+   "valid": 23.6,
+   "test": 25.1
+  }
+ ],
+ "depths": [
+  {
+   "features": [
+    "weekday",
+    "holiday",
+    "recent"
+   ],
+   "depth": 1,
+   "trees": 100,
+   "train": 44.2,
+   "valid": 43.1,
+   "test": 54.6
+  },
+  {
+   "features": [
+    "weekday",
+    "holiday",
+    "recent"
+   ],
+   "depth": 2,
+   "trees": 100,
+   "train": 32.7,
+   "valid": 38.2,
+   "test": 51.1
+  },
+  {
+   "features": [
+    "weekday",
+    "holiday",
+    "recent"
+   ],
+   "depth": 3,
+   "trees": 100,
+   "train": 28.1,
+   "valid": 30.6,
+   "test": 42.9
+  },
+  {
+   "features": [
+    "weekday",
+    "holiday",
+    "recent"
+   ],
+   "depth": 4,
+   "trees": 100,
+   "train": 26.5,
+   "valid": 26.9,
+   "test": 36.8
+  },
+  {
+   "features": [
+    "weekday",
+    "holiday",
+    "recent"
+   ],
+   "depth": 6,
+   "trees": 100,
+   "train": 24.6,
+   "valid": 21.7,
+   "test": 24.8
+  },
+  {
+   "features": [
+    "weekday",
+    "holiday",
+    "recent"
+   ],
+   "depth": 8,
+   "trees": 100,
+   "train": 23.4,
+   "valid": 21.7,
+   "test": 24.1
+  },
+  {
+   "features": [
+    "weekday",
+    "holiday",
+    "recent"
+   ],
+   "depth": 0,
+   "trees": 100,
+   "train": 21.9,
+   "valid": 21.6,
+   "test": 24.2
+  }
+ ],
+ "trees": [
+  {
+   "features": [
+    "weekday",
+    "month",
+    "holiday",
+    "school",
+    "promotion",
+    "temp",
+    "rain",
+    "lastweek",
+    "recent"
+   ],
+   "depth": 0,
+   "trees": 1,
+   "train": 18.7,
+   "valid": 26.2,
+   "test": 19.4
+  },
+  {
+   "features": [
+    "weekday",
+    "month",
+    "holiday",
+    "school",
+    "promotion",
+    "temp",
+    "rain",
+    "lastweek",
+    "recent"
+   ],
+   "depth": 0,
+   "trees": 10,
+   "train": 18.4,
+   "valid": 23.5,
+   "test": 26.3
+  },
+  {
+   "features": [
+    "weekday",
+    "month",
+    "holiday",
+    "school",
+    "promotion",
+    "temp",
+    "rain",
+    "lastweek",
+    "recent"
+   ],
+   "depth": 0,
+   "trees": 100,
+   "train": 17.4,
+   "valid": 23.6,
+   "test": 25.1
+  }
+ ]
+}

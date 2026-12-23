@@ -1,0 +1,186 @@
+---
+title: "予測の答え合わせ"
+subtitle: "選んで、決めて、一度だけ採点する"
+---
+
+```{python}
+#| echo: false
+import json
+from tools.figures import *
+from tools.lecture import *
+
+results = json.load(open("data/bakery-results.json"))
+JA = {"weekday": "曜日", "month": "月", "holiday": "祝日", "school": "学校の休み", "promotion": "セール", "temp": "気温", "rain": "雨", "lastweek": "先週の同じ曜日", "recent": "最近4週間の平均"}
+
+def names(features):
+    return "9つ全部" if len(features) == len(JA) else "、".join(JA[f] for f in features)
+```
+
+## 決めるのは、手がかりと深さ
+
+[**予測の画面を開く**](explorer/bakery.html){target="_blank"}
+
+- コードは完成している
+- 人が決めること
+   - 9つの手がかりのうち、どれを使うか
+   - 木の深さと、木の本数
+
+::: {.takeaway}
+検証データでのずれが、いちばん小さい設定を探す
+:::
+
+
+## 3つのデータの使い分け {#peek-roles}
+
+| データ | 期間 | 使い道 | 回数 |
+|---|---|---|---|
+| 訓練データ | 2018年6月まで | 木を作る | 何度でも |
+| 検証データ | 2018年7〜12月 | 設定を比べて選ぶ | 何度でも |
+| **テストデータ** | 2019年1〜4月 | 決めた設定を採点する | **一度だけ** |
+
+- [テストデータで設定を選ぶと、その成績は高めに出る](overfitting.qmd#peek-generalization){.peek}
+
+
+## ワークシート：設定を試して、1つに決める {.badge-practice}
+
+[**ワークシート（A4・1枚）**](pdf/worksheet-bakery-final.pdf){target="_blank"}と[予測の画面](explorer/bakery.html){target="_blank"}を使用
+
+1. 試す前に、良くなりそうな組み合わせを予想
+2. 設定を変えながら、検証データでのずれを記録
+3. 1つに決めて、テストデータで採点
+4. 結果を振り返り
+
+
+## 手がかりの組み合わせで、これだけ変わる {#peek-sets}
+
+```{python}
+#| echo: false
+#| output: asis
+low = min(s["valid"] for s in results["sets"])
+rows = [[names(s["features"]), f"{s['train']:.1f}", f"**{s['valid']:.1f}**" if s["valid"] == low else f"{s['valid']:.1f}", f"{s['test']:.1f}"] for s in results["sets"]]
+rows.append(["（先週の同じ曜日と同じ）", "", results["lastweek"]["valid"], results["lastweek"]["test"]])
+markdown_table(["使った手がかり", "訓練", "検証", "テスト"], rows)
+```
+
+::: {.caption-note}
+ずれの平均（個）。深さは制限なし、木は100本
+:::
+
+
+## 多ければ良いわけではない {#peek-more}
+
+```{python}
+#| echo: false
+#| output: asis
+by = {len(s["features"]) if len(s["features"]) != 3 else s["features"][-1]: s for s in results["sets"]}
+few, more, everything = by["recent"], by[5], by[9]
+markdown_table(["", names(few["features"]), "＋ 気温、雨", "9つ全部"],
+               [["訓練", few["train"], more["train"], everything["train"]], ["**検証**", *[f"**{s['valid']}**" for s in (few, more, everything)]]])
+```
+
+- 手がかりを足すと、訓練データのずれは小さくなる
+- 検証データのずれは、かえって大きくなる
+   - 気温や雨と売上の、**たまたまの組み合わせ**まで覚えてしまう
+
+
+## 深さで、これだけ変わる {#peek-depth}
+
+```{python}
+#| echo: false
+#| fig-align: center
+d = results["depths"]
+labels = [str(s["depth"]) if s["depth"] else "no limit" for s in d]
+fig, ax = plt.subplots(figsize=(8.8, 4.2))
+ax.plot(labels, [s["train"] for s in d], "o-", color=NEGATIVE, linewidth=2.2, label="training data")
+ax.plot(labels, [s["valid"] for s in d], "s-", color=POSITIVE, linewidth=2.2, label="validation data")
+ax.set_xlabel("Tree depth (weekday, holiday, four-week mean; 100 trees)")
+ax.set_ylabel("Mean absolute error")
+ax.set_ylim(0)
+ax.grid(alpha=0.3)
+ax.legend(frameon=False)
+fig.tight_layout()
+plt.show()
+```
+
+- 浅すぎる木は、日曜の休みさえ表せない
+- ある深さから先は変わらない
+   - 1つのグループに5日以上を残す決まりがあり、木が細かくなりすぎない
+
+
+## テストのずれは、検証より大きくなりやすい {#peek-test}
+
+- 検証データでいちばん良い設定を選ぶと、**検証データにたまたま合った分**だけ良く見える
+   - 試す回数が多いほど、この差は大きくなりやすい
+- 時間がたつと、店の様子も変わる
+   - 新しい店、客の入れかわり、値段の変更
+
+::: {.takeaway}
+人に伝える成績は、テストデータのずれ
+:::
+
+
+## 予測から、焼く数を決める {#peek-decide}
+
+- 予測が 160 個で、ずれの平均が 24 個なら、160 個ちょうど焼けばよいか
+- [見逃しと誤報の重さ](metrics.qmd#peek-cost){.peek}と同じで、**はずれ方の重さ**を考える
+
+| | 起きること | 重く見るなら |
+|---|---|---|
+| 焼きすぎ | 捨てる費用 | 予測より少なめに焼く |
+| 売り切れ | 売れたはずの利益と、客の信用 | 予測より多めに焼く |
+
+::: {.takeaway}
+予測は数字を出すところまで。何個焼くかは、人が決める
+:::
+
+
+## データから判断までの手順 {#peek-steps}
+
+1. **問いを決める**：何を予測し、その答えで何を決めるか
+2. **データを確かめる**：どう記録されたか、抜けや例外はないか
+3. **分ける**：訓練・検証・テスト。未来を予測するなら時間の順
+4. **ベースラインを作る**：平均や「先週と同じ」
+5. **手がかりと手法を選ぶ**：検証データで比べる
+6. **一度だけ採点する**：テストデータのずれを添えて伝える
+7. **判断する**：はずれたときの重さを考えて、人が決める
+
+
+## まとめ
+
+- 手がかりは、多いほど良いわけではない
+- 設定は検証データで選び、テストデータでの採点は一度だけ
+- 予測には、ずれの大きさを添える
+- 予測をどう使うかは、人が決める
+
+
+## （参考）Python で同じことをする
+
+[bakery.csv](data/bakery.csv) を作業フォルダ（Python を実行するフォルダ）に置く。
+
+```{python}
+#| echo: true
+#| eval: false
+import pandas as pd    # pip install pandas
+
+shop = pd.read_csv("bakery.csv")
+```
+
+```{python}
+#| echo: false
+import pandas as pd
+shop = pd.read_csv("data/bakery.csv")
+```
+
+```{python}
+#| echo: true
+from sklearn.ensemble import RandomForestRegressor    # pip install scikit-learn
+
+train, valid = shop[shop["part"] == "train"], shop[shop["part"] == "valid"]
+
+for features in [["temp", "rain"], ["weekday", "holiday", "recent"]]:
+    forest = RandomForestRegressor(100, min_samples_leaf=5, max_features=0.5,
+                                   random_state=0)
+    forest.fit(train[features], train["sales"])
+    error = (forest.predict(valid[features]) - valid["sales"]).abs().mean()
+    print(f"{', '.join(features)}: {error:.1f}")
+```
