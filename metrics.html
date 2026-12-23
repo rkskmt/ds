@@ -288,7 +288,7 @@ rkskmt
 <li>悪性の腫瘍は、細胞の核が大きい傾向がある</li>
 <li>核の大きさから、悪性か良性かを判定したい</li>
 </ul>
-<div id="5ae4cfd5" class="cell" data-execution_count="2">
+<div id="9676cba3" class="cell" data-execution_count="2">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -305,7 +305,7 @@ rkskmt
 <section id="peek-line15" class="slide level2">
 <h2>線を15に引いてみる</h2>
 <div class="slide-body">
-<div id="1d8afef0" class="cell" data-execution_count="3">
+<div id="a3aad415" class="cell" data-execution_count="3">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -419,7 +419,7 @@ rkskmt
 <section id="分母のちがい" class="slide level2">
 <h2>分母のちがい</h2>
 <div class="slide-body">
-<div id="a6d2143d" class="cell" data-execution_count="8">
+<div id="51855792" class="cell" data-execution_count="8">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -436,7 +436,7 @@ rkskmt
 <section id="peek-tradeoff" class="slide level2">
 <h2>線を動かすと、2つの指標は逆に動く</h2>
 <div class="slide-body">
-<div id="ed8d5fe5" class="cell" data-execution_count="9">
+<div id="b4b857a4" class="cell" data-execution_count="9">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -547,7 +547,7 @@ rkskmt
 <section id="peek-best-line" class="slide level2">
 <h2>重さを変えると、良い線が動く</h2>
 <div class="slide-body">
-<div id="2028ceff" class="cell" data-execution_count="11">
+<div id="97bf12c5" class="cell" data-execution_count="11">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -594,12 +594,12 @@ rkskmt
 <h2>（参考）Python で計算する</h2>
 <div class="slide-body">
 <p><a href="data/sheet-tumor.csv">sheet-tumor.csv</a> を作業フォルダ（Python を実行するフォルダ）に置く。</p>
-<div id="b9251e21" class="cell" data-execution_count="12">
+<div id="c03cad18" class="cell" data-execution_count="12">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a aria-label="1"></a><span class="im">import</span> pandas <span class="im">as</span> pd    <span class="co"># pip install pandas</span></span>
 <span id="cb1-2"><a aria-label="2"></a></span>
 <span id="cb1-3"><a aria-label="3"></a>tumor <span class="op">=</span> pd.read_csv(<span class="st">"sheet-tumor.csv"</span>)    <span class="co"># radius：核の大きさ、malignant：1 = 悪性、0 = 良性</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<div id="e1d80f80" class="cell" data-execution_count="14">
+<div id="4c843db9" class="cell" data-execution_count="14">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a aria-label="1"></a>weight <span class="op">=</span> <span class="dv">10</span>    <span class="co"># 見逃し1件は、誤報何件分か</span></span>
 <span id="cb2-2"><a aria-label="2"></a>malignant <span class="op">=</span> tumor[<span class="st">"malignant"</span>] <span class="op">==</span> <span class="dv">1</span></span>
 <span id="cb2-3"><a aria-label="3"></a></span>

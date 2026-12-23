@@ -311,7 +311,7 @@ rkskmt
 <h2>数字の差をそのまま足すと、悪くなった</h2>
 <div class="slide-body">
 <p>休日を 1、平日を 0 のように数字にして、差をそのまま足した結果</p>
-<div id="cbbd309b" class="cell" data-execution_count="2">
+<div id="dc8e278d" class="cell" data-execution_count="2">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -446,7 +446,7 @@ rkskmt
 <ul>
 <li><strong>標準偏差</strong>：平均からのばらつきの大きさ</li>
 </ul>
-<div id="d202aa5a" class="cell" data-execution_count="3">
+<div id="31348e7a" class="cell" data-execution_count="3">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -526,7 +526,7 @@ rkskmt
 <section id="peek-after" class="slide level2">
 <h2>標準化すると、足した特徴量が生きる</h2>
 <div class="slide-body">
-<div id="142f9219" class="cell" data-execution_count="4">
+<div id="f4b72619" class="cell" data-execution_count="4">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -562,7 +562,7 @@ rkskmt
 <h2>関係のない特徴量を足すと、また悪くなる</h2>
 <div class="slide-body">
 <p>貸出数と関係のない、でたらめな数字の列を足した結果（すべて標準化）</p>
-<div id="eeba002a" class="cell" data-execution_count="5">
+<div id="15cf8a1f" class="cell" data-execution_count="5">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -634,12 +634,12 @@ rkskmt
 <h2>（参考）Python で標準化する</h2>
 <div class="slide-body">
 <p><a href="data/bike.csv">bike.csv</a> を作業フォルダ（Python を実行するフォルダ）に置く。</p>
-<div id="92fe667a" class="cell" data-execution_count="6">
+<div id="15430d58" class="cell" data-execution_count="6">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a aria-label="1"></a><span class="im">import</span> pandas <span class="im">as</span> pd    <span class="co"># pip install pandas</span></span>
 <span id="cb1-2"><a aria-label="2"></a></span>
 <span id="cb1-3"><a aria-label="3"></a>bike <span class="op">=</span> pd.read_csv(<span class="st">"bike.csv"</span>)</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<div id="5700a9d6" class="cell" data-execution_count="8">
+<div id="054c2237" class="cell" data-execution_count="8">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a aria-label="1"></a><span class="im">from</span> sklearn.model_selection <span class="im">import</span> KFold, cross_val_score    <span class="co"># pip install scikit-learn</span></span>
 <span id="cb2-2"><a aria-label="2"></a><span class="im">from</span> sklearn.neighbors <span class="im">import</span> KNeighborsRegressor</span>
 <span id="cb2-3"><a aria-label="3"></a><span class="im">from</span> sklearn.pipeline <span class="im">import</span> make_pipeline</span>

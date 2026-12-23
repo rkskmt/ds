@@ -287,7 +287,7 @@ rkskmt
 <li>街のレンタル自転車で、会員ではない人に1日に貸し出した台数</li>
 <li>731日分の記録（ワシントン D.C.、2011〜2012年）</li>
 </ul>
-<div id="8f8b7861" class="cell" data-execution_count="2">
+<div id="50175ca1" class="cell" data-execution_count="2">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -361,7 +361,7 @@ rkskmt
 <section id="peek-temp" class="slide level2">
 <h2>気温が高い日ほど、貸出が多い</h2>
 <div class="slide-body">
-<div id="25942621" class="cell" data-execution_count="3">
+<div id="9d826bdf" class="cell" data-execution_count="3">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -394,7 +394,7 @@ rkskmt
 <h2>似た日の平均で予測する</h2>
 <div class="slide-body">
 <p>気温 10.6 ℃ の日を、記録にある100日から予測する</p>
-<div id="a9b30963" class="cell" data-execution_count="4">
+<div id="a04e1306" class="cell" data-execution_count="4">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -464,7 +464,7 @@ rkskmt
 <section id="peek-dayoff" class="slide level2">
 <h2>同じ気温でも、休日は貸出が多い</h2>
 <div class="slide-body">
-<div id="efa22908" class="cell" data-execution_count="5">
+<div id="013df9bb" class="cell" data-execution_count="5">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -628,7 +628,7 @@ rkskmt
 <h2>特徴量を足すと、ずれが小さくなる</h2>
 <div class="slide-body">
 <p>731日すべてで試した結果</p>
-<div id="019c3a7d" class="cell" data-execution_count="7">
+<div id="eecc6e99" class="cell" data-execution_count="7">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -645,7 +645,7 @@ rkskmt
 <section id="peek-k" class="slide level2">
 <h2><span class="math inline">\(k\)</span> の選び方</h2>
 <div class="slide-body">
-<div id="5ceffc7b" class="cell" data-execution_count="8">
+<div id="5fa549c7" class="cell" data-execution_count="8">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -690,12 +690,12 @@ rkskmt
 <h2>（参考）Python で予測する</h2>
 <div class="slide-body">
 <p><a href="data/sheet-bike.csv">sheet-bike.csv</a> を作業フォルダ（Python を実行するフォルダ）に置く。</p>
-<div id="77e14626" class="cell" data-execution_count="9">
+<div id="43f29370" class="cell" data-execution_count="9">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a aria-label="1"></a><span class="im">import</span> pandas <span class="im">as</span> pd    <span class="co"># pip install pandas</span></span>
 <span id="cb1-2"><a aria-label="2"></a></span>
 <span id="cb1-3"><a aria-label="3"></a>sheet <span class="op">=</span> pd.read_csv(<span class="st">"sheet-bike.csv"</span>)</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<div id="d95852cc" class="cell" data-execution_count="11">
+<div id="343ffb0f" class="cell" data-execution_count="11">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a aria-label="1"></a>days <span class="op">=</span> sheet[:<span class="dv">100</span>]      <span class="co"># 記録にある100日</span></span>
 <span id="cb2-2"><a aria-label="2"></a>asked <span class="op">=</span> sheet[<span class="dv">100</span>:]     <span class="co"># 予測する4日（A〜D）</span></span>
 <span id="cb2-3"><a aria-label="3"></a></span>

@@ -91,6 +91,90 @@
     "text": "（参考）Python で数える\n\nsheet-mail.csv を作業フォルダ（Python を実行するフォルダ）に置く。\n\nimport pandas as pd    # pip install pandas\n\nmail = pd.read_csv(\"sheet-mail.csv\")    # exclaim：「!」の個数、spam：1 = 迷惑、0 = 普通\n\n\nthreshold = 0.5\njudged = mail[\"exclaim\"] &gt;= threshold    # 迷惑と判定したメールが True\nspam = mail[\"spam\"] == 1                 # 実際に迷惑メールなら True\n\nprint(\"TP\", (judged & spam).sum())\nprint(\"FP\", (judged & ~spam).sum())\nprint(\"FN\", (~judged & spam).sum())\nprint(\"TN\", (~judged & ~spam).sum())\n\nTP 13\nFP 3\nFN 27\nTN 57"
   },
   {
+    "objectID": "random-forest.html#peek-unstable",
+    "href": "random-forest.html#peek-unstable",
+    "title": "全員でランダムフォレスト",
+    "section": "1本の木は、データが少し変わると形が変わる",
+    "text": "1本の木は、データが少し変わると形が変わる\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n質問\n\n\n同じ自転車の記録から選んだ30日なのに、木が違う。どの木を信じればよいか"
+  },
+  {
+    "objectID": "random-forest.html#peek-average",
+    "href": "random-forest.html#peek-average",
+    "title": "全員でランダムフォレスト",
+    "section": "選ばずに、平均する",
+    "text": "選ばずに、平均する\n\n実際の貸出数が 1000 台の日を、4本の木が予測したとき\n\n\n\n\n木1\n木2\n木3\n木4\n平均\n\n\n\n\n予測\n700\n900\n1200\n1400\n1050\n\n\nずれ\n−300\n−100\n＋200\n＋400\n＋50\n\n\n\n\n多すぎる予測と少なすぎる予測が、打ち消し合う"
+  },
+  {
+    "objectID": "random-forest.html#peek-guarantee",
+    "href": "random-forest.html#peek-guarantee",
+    "title": "全員でランダムフォレスト",
+    "section": "平均の二乗誤差は、二乗誤差の平均を上回らない",
+    "text": "平均の二乗誤差は、二乗誤差の平均を上回らない\n\n同じ4本の木で計算すると\n\n\n\n\n計算\n値\n\n\n\n\n二乗誤差の平均\n(90000 ＋ 10000 ＋ 40000 ＋ 160000) ÷ 4\n75000\n\n\n平均した予測の二乗誤差\n50 × 50\n2500\n\n\n\n\nどんな予測の集まりでも、平均した予測の二乗誤差は、個々の二乗誤差の平均以下になる\n\n\nどの木が当たるかを前もって選べなくても、平均すればよい\n全部の木が同じ方向にはずれているときは、平均しても直らない"
+  },
+  {
+    "objectID": "random-forest.html#peek-bootstrap",
+    "href": "random-forest.html#peek-bootstrap",
+    "title": "全員でランダムフォレスト",
+    "section": "1人ずつ違うデータを配る",
+    "text": "1人ずつ違うデータを配る\n\n\nブートストラップ（bootstrap）：元のデータから、くじ引きでデータを選び直すこと\n\n選んだ日は、くじの箱に戻してから次を引く\n同じ日が2回選ばれることもある\n\n1つの記録から、少しずつ違うデータをいくつでも作れる"
+  },
+  {
+    "objectID": "random-forest.html#ワークシート全員で森になる",
+    "href": "random-forest.html#ワークシート全員で森になる",
+    "title": "全員でランダムフォレスト",
+    "section": "ワークシート：全員で森になる",
+    "text": "ワークシート：全員で森になる\n\nワークシート（A4・1人1枚、全部違う紙）\n\n自分の30日に縦線を1本引き、左右の平均を計算\n5日分の貸出数を予測\nグループの平均と、クラス全体の平均を計算"
+  },
+  {
+    "objectID": "random-forest.html#peek-answers",
+    "href": "random-forest.html#peek-answers",
+    "title": "全員でランダムフォレスト",
+    "section": "答え合わせ",
+    "text": "答え合わせ\n\n\n\n\n\n\n\n\n\n\n\n\n\nA（20.4 ℃）\nB（26.0 ℃）\nC（11.2 ℃）\nD（12.4 ℃）\nE（26.2 ℃）\n\n\n\n\n実際\n1576\n1246\n376\n1208\n2224\n\n\n休日か\n休日\n平日\n平日\n平日\n休日\n\n\n\n\n\n\n\n\n\n\n質問\n\n\n\nクラスの平均より当たった人は、何人いるか\nクラスの平均でも、大きくはずれた日はどれか。なぜか"
+  },
+  {
+    "objectID": "random-forest.html#peek-class",
+    "href": "random-forest.html#peek-class",
+    "title": "全員でランダムフォレスト",
+    "section": "40枚の紙に、機械が線を引いた場合",
+    "text": "40枚の紙に、機械が線を引いた場合\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n結果\n\n\n\n1本ずつは段が1つの階段でも、平均するとなめらかな曲線になる\n休日のEは、気温だけの木をいくら平均しても当たらない"
+  },
+  {
+    "objectID": "random-forest.html#peek-forest",
+    "href": "random-forest.html#peek-forest",
+    "title": "全員でランダムフォレスト",
+    "section": "ランダムフォレスト（Random Forest）",
+    "text": "ランダムフォレスト（Random Forest）\n\n\nランダムフォレスト：少しずつ違う木をたくさん作り、その平均を予測とする方法\n\n\nブートストラップで、木の数だけデータを作る\nそれぞれのデータで、深い木を作る\n\n質問のたびに、使える特徴量もくじ引きで絞る\n\n予測するときは、すべての木の答えを平均する\n\n\n分類に使うときは、平均の代わりに多数決をとる"
+  },
+  {
+    "objectID": "random-forest.html#特徴量もくじ引きで絞る理由",
+    "href": "random-forest.html#特徴量もくじ引きで絞る理由",
+    "title": "全員でランダムフォレスト",
+    "section": "特徴量もくじ引きで絞る理由",
+    "text": "特徴量もくじ引きで絞る理由\n\n\n全部の特徴量を使えると、どの木も同じ質問から始まる\n\n似た木ばかりになり、同じ方向にはずれる\n平均しても、はずれが打ち消し合わない\n\n使える特徴量を絞ると、木どうしの違いが大きくなる\n\n\n違う意見の持ち主を集めるから、平均に意味がある"
+  },
+  {
+    "objectID": "random-forest.html#peek-trees",
+    "href": "random-forest.html#peek-trees",
+    "title": "全員でランダムフォレスト",
+    "section": "木を増やすと、ずれが小さくなる",
+    "text": "木を増やすと、ずれが小さくなる\n\n\n\n\n\n\n\n\n\n\n\n気温・休日か・晴れか・湿度・風速の5つを使い、学習に使っていない日で採点\n\n\n木の深さと違い、増やすほど新しいデータのずれが大きくなることはない\nある本数から先は、ほとんど変わらない"
+  },
+  {
+    "objectID": "random-forest.html#まとめ",
+    "href": "random-forest.html#まとめ",
+    "title": "全員でランダムフォレスト",
+    "section": "まとめ",
+    "text": "まとめ\n\n\n1本の木は、データが少し変わるだけで形が変わる\n平均した予測の二乗誤差は、個々の二乗誤差の平均以下になる\nブートストラップ：くじ引きでデータを選び直すこと\nランダムフォレスト：データと特徴量をくじ引きで変えた木をたくさん作り、平均する方法"
+  },
+  {
+    "objectID": "random-forest.html#参考python-で森を作る",
+    "href": "random-forest.html#参考python-で森を作る",
+    "title": "全員でランダムフォレスト",
+    "section": "（参考）Python で森を作る",
+    "text": "（参考）Python で森を作る\n\nbike.csv を作業フォルダ（Python を実行するフォルダ）に置く。\n\nimport pandas as pd    # pip install pandas\n\nbike = pd.read_csv(\"bike.csv\")\n\n\nfrom sklearn.model_selection import train_test_split    # pip install scikit-learn\nfrom sklearn.tree import DecisionTreeRegressor\n\nfeatures = [\"temp\", \"dayoff\", \"clear\", \"humidity\", \"wind\"]\ntrain, test = train_test_split(bike, test_size=0.2, random_state=0)\n\ntotal = 0\nfor k in range(100):\n    # 日をくじ引きで選び直す（同じ日も出る）\n    drawn = train.sample(len(train), replace=True, random_state=k)\n    # 質問のたびに、使える特徴量も半分に絞る\n    tree = DecisionTreeRegressor(max_features=0.5, random_state=k)\n    tree.fit(drawn[features], drawn[\"rides\"])\n    total = total + tree.predict(test[features])\n    if k in (0, 9, 99):\n        error = (total / (k + 1) - test[\"rides\"]).abs().mean()\n        print(f\"{k + 1:3d} trees: mean absolute error {error:.0f}\")\n\n  1 trees: mean absolute error 398\n 10 trees: mean absolute error 263\n100 trees: mean absolute error 244"
+  },
+  {
     "objectID": "metrics.html#腫瘍の検査",
     "href": "metrics.html#腫瘍の検査",
     "title": "良い線とは何か",
@@ -187,6 +271,90 @@
     "title": "良い線とは何か",
     "section": "（参考）Python で計算する",
     "text": "（参考）Python で計算する\n\nsheet-tumor.csv を作業フォルダ（Python を実行するフォルダ）に置く。\n\nimport pandas as pd    # pip install pandas\n\ntumor = pd.read_csv(\"sheet-tumor.csv\")    # radius：核の大きさ、malignant：1 = 悪性、0 = 良性\n\n\nweight = 10    # 見逃し1件は、誤報何件分か\nmalignant = tumor[\"malignant\"] == 1\n\nfor line in range(10, 19):\n    judged = tumor[\"radius\"] &gt;= line    # 悪性と判定したら True\n    TP = (judged & malignant).sum()\n    FP = (judged & ~malignant).sum()\n    FN = (~judged & malignant).sum()\n    precision, recall = TP / (TP + FP), TP / (TP + FN)\n    total = FN * weight + FP\n    print(f\"line {line}: precision {precision:.2f}  recall {recall:.2f}  total {total}\")\n\nline 10: precision 0.35  recall 1.00  total 60\nline 11: precision 0.36  recall 0.97  total 64\nline 12: precision 0.44  recall 0.97  total 49\nline 13: precision 0.54  recall 0.94  total 46\nline 14: precision 0.69  recall 0.91  total 43\nline 15: precision 0.83  recall 0.75  total 85\nline 16: precision 0.95  recall 0.66  total 111\nline 17: precision 0.95  recall 0.62  total 121\nline 18: precision 1.00  recall 0.41  total 190"
+  },
+  {
+    "objectID": "line-use.html#peek-men",
+    "href": "line-use.html#peek-men",
+    "title": "直線を使う",
+    "section": "100m走の優勝記録は、縮み続けている",
+    "text": "100m走の優勝記録は、縮み続けている\n\n\n\n\n\n\n\n\n\n\n\nオリンピック男子100mの30大会　出典：Wikipedia（英語版）の各大会のページ"
+  },
+  {
+    "objectID": "line-use.html#peek-slope",
+    "href": "line-use.html#peek-slope",
+    "title": "直線を使う",
+    "section": "傾きを読む",
+    "text": "傾きを読む\n\n\n最小二乗法の直線の傾き：約 \\(-0.0119\\) 秒／年\n\n4年ごとの大会で、約 0.05 秒ずつ縮む\n\n次の2028年大会の予測：約 9.5 秒\n\n\n\n\n\n\n\n\n質問\n\n\n\n2050年の予測は信じられるか\n2100年ならどうか"
+  },
+  {
+    "objectID": "line-use.html#ワークシート未来の記録を予測する",
+    "href": "line-use.html#ワークシート未来の記録を予測する",
+    "title": "直線を使う",
+    "section": "ワークシート：未来の記録を予測する",
+    "text": "ワークシート：未来の記録を予測する\n\nワークシート（A4・2枚）\n\n直線を引いて傾きを読み、2028年と2050年を予測\n男子と女子の直線を2500年まで伸ばし、交わる年を記入\nどの年までの予測なら人に話してよいかを決定"
+  },
+  {
+    "objectID": "line-use.html#peek-extend",
+    "href": "line-use.html#peek-extend",
+    "title": "直線を使う",
+    "section": "直線を伸ばし続けると",
+    "text": "直線を伸ばし続けると\n\n\n\n\n\n\n\n\n\n\n\n直線は「記録が 0 秒になる年」を答えてしまう\nその先は、スタートする前にゴールすることになる"
+  },
+  {
+    "objectID": "line-use.html#peek-extrapolation",
+    "href": "line-use.html#peek-extrapolation",
+    "title": "直線を使う",
+    "section": "外挿（Extrapolation）",
+    "text": "外挿（Extrapolation）\n\n\n外挿：データのある範囲の外を予測すること\n直線が合うと確かめたのは、データのある範囲の中だけ\n\n外でも同じ傾きが続く保証はない\n\n\n\n\n\n\n範囲の中\n範囲の外\n\n\n\n\n100m走\n1896〜2024年\n2100年、2829年\n\n\n車の燃費\n730〜2330 kg\n3000 kg のトラック（燃費がマイナスになる）"
+  },
+  {
+    "objectID": "line-use.html#peek-cross",
+    "href": "line-use.html#peek-cross",
+    "title": "直線を使う",
+    "section": "男子と女子の直線は、いつか交わる",
+    "text": "男子と女子の直線は、いつか交わる\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n質問\n\n\n「この年から、女子の優勝記録が男子より速くなる」という主張の、どこがおかしいか"
+  },
+  {
+    "objectID": "line-use.html#peek-curves",
+    "href": "line-use.html#peek-curves",
+    "title": "直線を使う",
+    "section": "曲線なら、もっとよく合う",
+    "text": "曲線なら、もっとよく合う\n\n1996年までの記録に、次数の違う式を当てはめる\n\n\n\n\n\n\n\n\n\n\n次数（degree）：\\(x\\) を何乗まで使うか\n\n1次は直線 \\(ax+b\\)、2次は \\(ax^2+bx+c\\)\n\n次数を上げるほど、曲線は点の近くを通る"
+  },
+  {
+    "objectID": "line-use.html#peek-curves-future",
+    "href": "line-use.html#peek-curves-future",
+    "title": "直線を使う",
+    "section": "未来を予測させると",
+    "text": "未来を予測させると\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n次数\n1\n2\n3\n5\n9\n\n\n\n\n1996年までのずれ（秒）\n0.16\n0.15\n0.14\n0.12\n0.09\n\n\n2000年からのずれ（秒）\n0.23\n0.28\n0.51\n2.63\n72.10\n\n\n\n\n白い点：2000年からの7大会。式を作るときには使っていない"
+  },
+  {
+    "objectID": "line-use.html#peek-overfit",
+    "href": "line-use.html#peek-overfit",
+    "title": "直線を使う",
+    "section": "過学習は、回帰でも起きる",
+    "text": "過学習は、回帰でも起きる\n\n\n次数を上げると、作ったデータの細部まで覚え込む\n\n作ったデータのずれは小さくなる\n新しいデータのずれは、桁違いに大きくなる\n\n木の深さと、式の次数は、同じ役割をしている\n\n\n複雑さは、使っていないデータで選ぶ"
+  },
+  {
+    "objectID": "line-use.html#peek-multiple",
+    "href": "line-use.html#peek-multiple",
+    "title": "直線を使う",
+    "section": "手がかりが2つ以上でも、足し算で予測できる",
+    "text": "手がかりが2つ以上でも、足し算で予測できる\n\nレンタル自転車の貸出数を、気温と休日かどうかから予測する式\n\\[\\text{貸出数}\\approx 46\\times\\text{気温}+809\\times\\text{休日}-105\\]\n\n気温が 1 ℃ 上がると、約 46 台増える\n休日（1）は、平日（0）より約 809 台多い\n重回帰（multiple regression）：手がかりが2つ以上の線形回帰\n係数を見れば、どの手がかりがどれだけ効くかを読める"
+  },
+  {
+    "objectID": "line-use.html#まとめ",
+    "href": "line-use.html#まとめ",
+    "title": "直線を使う",
+    "section": "まとめ",
+    "text": "まとめ\n\n\n傾きから「1年でどれだけ変わるか」を読める\n外挿：データの範囲の外を予測すること。当たる保証はない\n次数を上げると、作ったデータには合うが、新しいデータでは大きくはずれる\n重回帰：手がかりが2つ以上の線形回帰"
+  },
+  {
+    "objectID": "line-use.html#参考python-で未来を予測する",
+    "href": "line-use.html#参考python-で未来を予測する",
+    "title": "直線を使う",
+    "section": "（参考）Python で未来を予測する",
+    "text": "（参考）Python で未来を予測する\n\nsprint.csv を作業フォルダ（Python を実行するフォルダ）に置く。\n\nimport pandas as pd    # pip install pandas\n\nsprint = pd.read_csv(\"sprint.csv\")\n\n\nimport numpy as np\n\nmen = sprint[sprint[\"event\"] == \"men\"]\npast, future = men[men[\"year\"] &lt;= 1996], men[men[\"year\"] &gt; 1996]\n\nfor degree in [1, 2, 3, 5]:\n    # 1950年を 0、50年を 1 とする（大きな数の何乗も計算すると誤差が出るため）\n    curve = np.polyfit((past[\"year\"] - 1950) / 50, past[\"time\"], degree)\n    guess = np.polyval(curve, (future[\"year\"] - 1950) / 50)\n    error = (guess - future[\"time\"]).abs().mean()\n    print(f\"degree {degree}: error after 1996 {error:.2f} s\")\n\ndegree 1: error after 1996 0.23 s\ndegree 2: error after 1996 0.28 s\ndegree 3: error after 1996 0.51 s\ndegree 5: error after 1996 2.63 s"
   },
   {
     "objectID": "knn-scale.html#湿度と風速も足せばもっと当たる",
@@ -287,11 +455,88 @@
     "text": "（参考）Python で標準化する\n\nbike.csv を作業フォルダ（Python を実行するフォルダ）に置く。\n\nimport pandas as pd    # pip install pandas\n\nbike = pd.read_csv(\"bike.csv\")\n\n\nfrom sklearn.model_selection import KFold, cross_val_score    # pip install scikit-learn\nfrom sklearn.neighbors import KNeighborsRegressor\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.preprocessing import StandardScaler\n\nX = bike[[\"temp\", \"dayoff\", \"clear\", \"humidity\", \"wind\"]]\ny = bike[\"rides\"]\nknn = KNeighborsRegressor(n_neighbors=5, metric=\"manhattan\")    # 差の絶対値を足す\nfolds = KFold(5, shuffle=True, random_state=0)                  # 5つに分け、1つずつ採点に使う\n\nfor name, model in [(\"raw\", knn), (\"standardized\", make_pipeline(StandardScaler(), knn))]:\n    score = cross_val_score(model, X, y, cv=folds, scoring=\"neg_mean_absolute_error\")\n    print(f\"{name}: MAE {-score.mean():.0f}\")\n\nraw: MAE 356\nstandardized: MAE 249"
   },
   {
-    "objectID": "handouts.html#handouts",
-    "href": "handouts.html#handouts",
+    "objectID": "index.html#データサイエンス",
+    "href": "index.html#データサイエンス",
     "title": "Data Science Lectures",
-    "section": "Handouts",
-    "text": "Handouts\n\n← Lectures\n\nワークシートは A4・白黒で印刷する。番号は講義一覧と対応。\n\n\n\n\n\nワークシート A4\n\n\n\n迷惑メールを「!」の多さで見分ける（1枚）\n検査の線をどこに引くか（1枚）\n線1本でペンギンを分ける（1枚）\n質問を重ねて、生存者を見分ける（2枚）\n2024年の天気で作り、2025年の天気で試す（2枚）\n似た日を探して、貸出数を予測する（2枚）\n単位をそろえて「似た日」を選び直す（1枚）\n\n\n\n\n\nスライド\n\n\n\n閾値で分類する\n良い線とは何か\nいちばん良い線を探す\n決定木\n過学習\n似た日を探して予測する\n単位をそろえる"
+    "section": "データサイエンス",
+    "text": "データサイエンス\n\nPDF\n\n\n\n\n\n\n\n\n\n\nはじめに\n\n\n\nデータから予測する（住宅の価格）\n\n\n\n\n\n線を引いて分ける\n\n\n\n閾値で分類する（迷惑メール）\n良い線とは何か（腫瘍の検査）\n\n\n\n\n\n決定木\n\n\n\nいちばん良い線を探す（ペンギン）\n決定木（タイタニック号）\n過学習（東京の雨）\n\n\n\n\n\n数値を予測する\n\n\n\n似た日を探して予測する（レンタル自転車）\n単位をそろえる（レンタル自転車）\n直線を当てはめる（車の燃費）\n直線を使う（オリンピックの100m走）\n\n\n\n\n\nランダムフォレスト\n\n\n\n回帰木（コンクリートの強さ）\n全員でランダムフォレスト（レンタル自転車）\nランダムフォレストを使う（レンタル自転車）\n\n\n\n\n\n売上を予測する\n\n\n\n売上を予測する（パン屋）\n予測の答え合わせ（パン屋）"
+  },
+  {
+    "objectID": "gini.html#種類のペンギン",
+    "href": "gini.html#種類のペンギン",
+    "title": "いちばん良い線を探す",
+    "section": "2種類のペンギン",
+    "text": "2種類のペンギン\n\n\n南極にすむアデリーペンギン（Adelie）とヒゲペンギン（Chinstrap）\nくちばしの長さ（bill length）と高さ（付け根の厚み、bill depth）を測った100羽\n\n\n\n\n\n\n\n\n\n\n\n出典：Palmer Penguins（Horst, Hill, Gorman, CC0）から無作為に各50羽"
+  },
+  {
+    "objectID": "gini.html#peek-two-lines",
+    "href": "gini.html#peek-two-lines",
+    "title": "いちばん良い線を探す",
+    "section": "特徴量が2つなら、線の引き方が2通りある",
+    "text": "特徴量が2つなら、線の引き方が2通りある\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n質問\n\n\n\nどちらの線のほうが、うまく分けているか\n「うまく分けている」とは、どうなっていることか"
+  },
+  {
+    "objectID": "gini.html#うまく分けた線の両側は混ざっていない",
+    "href": "gini.html#うまく分けた線の両側は混ざっていない",
+    "title": "いちばん良い線を探す",
+    "section": "うまく分けた線の両側は、混ざっていない",
+    "text": "うまく分けた線の両側は、混ざっていない\n\n\n\n\n線\n片側（アデリー・ヒゲ）\n反対側（アデリー・ヒゲ）\n\n\n\n\n縦線 42 mm\n左 39・1\n右 11・49\n\n\n横線 18.5 mm\n上 22・25\n下 28・25\n\n\n\n\n縦線：左はほとんどアデリーで、右はほとんどヒゲ\n横線：上も下も、2種類が半分ずつくらい混ざったまま\n\n\n「混ざり具合」を数にできれば、線の良し悪しを比べられる"
+  },
+  {
+    "objectID": "gini.html#peek-gini",
+    "href": "gini.html#peek-gini",
+    "title": "いちばん良い線を探す",
+    "section": "ジニ不純度（Gini Impurity）",
+    "text": "ジニ不純度（Gini Impurity）\n\n混ざり具合を表す数\n\\[\\text{Gini}=1-(p_1^2+p_2^2)\\]\n\n\\(p_1,\\ p_2\\)：それぞれの種類の割合\n\n\n\n\n10羽の内訳\n計算\nジニ不純度\n\n\n\n\n10羽・0羽\n\\(1-(1^2+0^2)\\)\n0\n\n\n8羽・2羽\n\\(1-(0.8^2+0.2^2)\\)\n0.32\n\n\n5羽・5羽\n\\(1-(0.5^2+0.5^2)\\)\n0.5"
+  },
+  {
+    "objectID": "gini.html#なら混ざりなし0.5-なら半々",
+    "href": "gini.html#なら混ざりなし0.5-なら半々",
+    "title": "いちばん良い線を探す",
+    "section": "0 なら混ざりなし、0.5 なら半々",
+    "text": "0 なら混ざりなし、0.5 なら半々"
+  },
+  {
+    "objectID": "gini.html#peek-weighted",
+    "href": "gini.html#peek-weighted",
+    "title": "いちばん良い線を探す",
+    "section": "両側のジニ不純度を1つにまとめる",
+    "text": "両側のジニ不純度を1つにまとめる\n\n縦線 42 mm の場合\n\n\n\n\nアデリー\nヒゲ\n羽数\nジニ不純度\n\n\n\n\n左\n39\n1\n40\n0.05\n\n\n右\n11\n49\n60\n0.30\n\n\n\n\\[\\text{加重平均}=\\frac{40\\times 0.05+60\\times 0.30}{100}\\approx 0.20\\]\n\n加重平均（weighted average）：羽数の多い側を重く数える平均\n小さいほど、うまく分けている"
+  },
+  {
+    "objectID": "gini.html#ワークシート線1本でペンギンを分ける",
+    "href": "gini.html#ワークシート線1本でペンギンを分ける",
+    "title": "いちばん良い線を探す",
+    "section": "ワークシート：線1本でペンギンを分ける",
+    "text": "ワークシート：線1本でペンギンを分ける\n\nワークシート（A4・1枚）\n\n縦線を1本引き、加重平均を計算\n横線を1本引き、加重平均を計算\nグループで、いちばん小さい加重平均を出した線を選択"
+  },
+  {
+    "objectID": "gini.html#peek-search",
+    "href": "gini.html#peek-search",
+    "title": "いちばん良い線を探す",
+    "section": "線の位置をすべて試す",
+    "text": "線の位置をすべて試す\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n結果\n\n\n\n縦線には、加重平均がはっきり小さくなる位置がある\n横線は、どこに引いてもほとんど下がらない\n\nくちばしの高さの線だけでは、この2種類を見分けられない"
+  },
+  {
+    "objectID": "gini.html#いちばん良い線",
+    "href": "gini.html#いちばん良い線",
+    "title": "いちばん良い線を探す",
+    "section": "いちばん良い線",
+    "text": "いちばん良い線\n\n\n\n\n\n\n\n\n\n\n\nすべての特徴量の、すべての位置を試して、加重平均がいちばん小さい線を選ぶ"
+  },
+  {
+    "objectID": "gini.html#まとめ",
+    "href": "gini.html#まとめ",
+    "title": "いちばん良い線を探す",
+    "section": "まとめ",
+    "text": "まとめ\n\n\nジニ不純度：混ざり具合を表す数（0 は混ざりなし、0.5 は半々）\n線の良し悪しは、両側のジニ不純度の加重平均で比べる\nすべての線を試せば、いちばん良い線が決まる\n\nどの特徴量が役に立つかも、同じ計算で分かる"
+  },
+  {
+    "objectID": "gini.html#参考python-で探す",
+    "href": "gini.html#参考python-で探す",
+    "title": "いちばん良い線を探す",
+    "section": "（参考）Python で探す",
+    "text": "（参考）Python で探す\n\nsheet-penguin.csv を作業フォルダ（Python を実行するフォルダ）に置く。\n\nimport pandas as pd    # pip install pandas\n\npenguin = pd.read_csv(\"sheet-penguin.csv\")\n\n\nadelie = penguin[\"species\"] == \"Adelie\"\n\ndef gini(group):\n    \"\"\"group：アデリーなら True の並び\"\"\"\n    p = group.mean()                      # アデリーの割合\n    return 1 - (p**2 + (1 - p)**2)\n\nfor feature in [\"length\", \"depth\"]:\n    results = []\n    for line in sorted(penguin[feature].unique())[1:]:  # 最小値では片側が空になる\n        left = penguin[feature] &lt; line\n        total = left.sum() * gini(adelie[left]) + (~left).sum() * gini(adelie[~left])\n        results.append((total / len(penguin), line))        # 加重平均と、線の位置\n    average, line = min(results)                        # 加重平均がいちばん小さい線\n    print(f\"{feature}: line {line} mm, weighted Gini {average:.3f}\")\n\nlength: line 45.4 mm, weighted Gini 0.110\ndepth: line 18.7 mm, weighted Gini 0.478"
   },
   {
     "objectID": "decision-tree.html#タイタニック号の乗客名簿",
@@ -392,88 +637,333 @@
     "text": "（参考）Python で木を作る\n\nsheet-titanic.csv を作業フォルダ（Python を実行するフォルダ）に置く。\n\nimport pandas as pd    # pip install pandas\n\npeople = pd.read_csv(\"sheet-titanic.csv\")\n\n\nfrom sklearn.tree import DecisionTreeClassifier, export_text    # pip install scikit-learn\n\nX = pd.DataFrame({\n    \"female\": people[\"sex\"] == \"female\",\n    \"class\": people[\"pclass\"],\n    \"age\": people[\"age\"],\n})\ny = people[\"survived\"]    # 1 = 生存、0 = 死亡\n\ntree = DecisionTreeClassifier(max_depth=2, random_state=0).fit(X, y)\nprint(export_text(tree, feature_names=list(X.columns)))\nprint(\"correct:\", (tree.predict(X) == y).sum(), \"/\", len(y))\n\n|--- female &lt;= 0.50\n|   |--- class &lt;= 1.50\n|   |   |--- class: 0\n|   |--- class &gt;  1.50\n|   |   |--- class: 0\n|--- female &gt;  0.50\n|   |--- class &lt;= 2.50\n|   |   |--- class: 1\n|   |--- class &gt;  2.50\n|   |   |--- class: 0\n\ncorrect: 79 / 100"
   },
   {
-    "objectID": "gini.html#種類のペンギン",
-    "href": "gini.html#種類のペンギン",
-    "title": "いちばん良い線を探す",
-    "section": "2種類のペンギン",
-    "text": "2種類のペンギン\n\n\n南極にすむアデリーペンギン（Adelie）とヒゲペンギン（Chinstrap）\nくちばしの長さ（bill length）と高さ（付け根の厚み、bill depth）を測った100羽\n\n\n\n\n\n\n\n\n\n\n\n出典：Palmer Penguins（Horst, Hill, Gorman, CC0）から無作為に各50羽"
+    "objectID": "bakery-final.html#決めるのは手がかりと深さ",
+    "href": "bakery-final.html#決めるのは手がかりと深さ",
+    "title": "予測の答え合わせ",
+    "section": "決めるのは、手がかりと深さ",
+    "text": "決めるのは、手がかりと深さ\n\n予測の画面を開く\n\nコードは完成している\n人が決めること\n\n9つの手がかりのうち、どれを使うか\n木の深さと、木の本数\n\n\n\n検証データでのずれが、いちばん小さい設定を探す"
   },
   {
-    "objectID": "gini.html#peek-two-lines",
-    "href": "gini.html#peek-two-lines",
-    "title": "いちばん良い線を探す",
-    "section": "特徴量が2つなら、線の引き方が2通りある",
-    "text": "特徴量が2つなら、線の引き方が2通りある\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n質問\n\n\n\nどちらの線のほうが、うまく分けているか\n「うまく分けている」とは、どうなっていることか"
+    "objectID": "bakery-final.html#peek-roles",
+    "href": "bakery-final.html#peek-roles",
+    "title": "予測の答え合わせ",
+    "section": "3つのデータの使い分け",
+    "text": "3つのデータの使い分け\n\n\n\n\n\n\n\n\n\n\nデータ\n期間\n使い道\n回数\n\n\n\n\n訓練データ\n2018年6月まで\n木を作る\n何度でも\n\n\n検証データ\n2018年7〜12月\n設定を比べて選ぶ\n何度でも\n\n\nテストデータ\n2019年1〜4月\n決めた設定を採点する\n一度だけ\n\n\n\n\nテストデータで設定を選ぶと、その成績は高めに出る"
   },
   {
-    "objectID": "gini.html#うまく分けた線の両側は混ざっていない",
-    "href": "gini.html#うまく分けた線の両側は混ざっていない",
-    "title": "いちばん良い線を探す",
-    "section": "うまく分けた線の両側は、混ざっていない",
-    "text": "うまく分けた線の両側は、混ざっていない\n\n\n\n\n線\n片側（アデリー・ヒゲ）\n反対側（アデリー・ヒゲ）\n\n\n\n\n縦線 42 mm\n左 39・1\n右 11・49\n\n\n横線 18.5 mm\n上 22・25\n下 28・25\n\n\n\n\n縦線：左はほとんどアデリーで、右はほとんどヒゲ\n横線：上も下も、2種類が半分ずつくらい混ざったまま\n\n\n「混ざり具合」を数にできれば、線の良し悪しを比べられる"
+    "objectID": "bakery-final.html#ワークシート設定を試して1つに決める",
+    "href": "bakery-final.html#ワークシート設定を試して1つに決める",
+    "title": "予測の答え合わせ",
+    "section": "ワークシート：設定を試して、1つに決める",
+    "text": "ワークシート：設定を試して、1つに決める\n\nワークシート（A4・1枚）と予測の画面を使用\n\n試す前に、良くなりそうな組み合わせを予想\n設定を変えながら、検証データでのずれを記録\n1つに決めて、テストデータで採点\n結果を振り返り"
   },
   {
-    "objectID": "gini.html#peek-gini",
-    "href": "gini.html#peek-gini",
-    "title": "いちばん良い線を探す",
-    "section": "ジニ不純度（Gini Impurity）",
-    "text": "ジニ不純度（Gini Impurity）\n\n混ざり具合を表す数\n\\[\\text{Gini}=1-(p_1^2+p_2^2)\\]\n\n\\(p_1,\\ p_2\\)：それぞれの種類の割合\n\n\n\n\n10羽の内訳\n計算\nジニ不純度\n\n\n\n\n10羽・0羽\n\\(1-(1^2+0^2)\\)\n0\n\n\n8羽・2羽\n\\(1-(0.8^2+0.2^2)\\)\n0.32\n\n\n5羽・5羽\n\\(1-(0.5^2+0.5^2)\\)\n0.5"
+    "objectID": "bakery-final.html#peek-sets",
+    "href": "bakery-final.html#peek-sets",
+    "title": "予測の答え合わせ",
+    "section": "手がかりの組み合わせで、これだけ変わる",
+    "text": "手がかりの組み合わせで、これだけ変わる\n\n\n\n\n使った手がかり\n訓練\n検証\nテスト\n\n\n\n\n気温\n59.2\n54.0\n69.6\n\n\n気温、雨\n56.2\n52.4\n62.2\n\n\n曜日\n36.8\n40.7\n53.6\n\n\n曜日、祝日\n36.1\n42.6\n54.7\n\n\n曜日、祝日、先週の同じ曜日\n24.9\n30.8\n37.6\n\n\n曜日、祝日、最近4週間の平均\n21.9\n21.6\n24.2\n\n\n曜日、祝日、最近4週間の平均、気温、雨\n18.7\n23.5\n29.8\n\n\n9つ全部\n17.4\n23.6\n25.1\n\n\n（先週の同じ曜日と同じ）\n\n27.5\n28.8\n\n\n\n\nずれの平均（個）。深さは制限なし、木は100本"
   },
   {
-    "objectID": "gini.html#なら混ざりなし0.5-なら半々",
-    "href": "gini.html#なら混ざりなし0.5-なら半々",
-    "title": "いちばん良い線を探す",
-    "section": "0 なら混ざりなし、0.5 なら半々",
-    "text": "0 なら混ざりなし、0.5 なら半々"
+    "objectID": "bakery-final.html#peek-more",
+    "href": "bakery-final.html#peek-more",
+    "title": "予測の答え合わせ",
+    "section": "多ければ良いわけではない",
+    "text": "多ければ良いわけではない\n\n\n\n\n\n曜日、祝日、最近4週間の平均\n＋ 気温、雨\n9つ全部\n\n\n\n\n訓練\n21.9\n18.7\n17.4\n\n\n検証\n21.6\n23.5\n23.6\n\n\n\n\n手がかりを足すと、訓練データのずれは小さくなる\n検証データのずれは、かえって大きくなる\n\n気温や雨と売上の、たまたまの組み合わせまで覚えてしまう"
   },
   {
-    "objectID": "gini.html#peek-weighted",
-    "href": "gini.html#peek-weighted",
-    "title": "いちばん良い線を探す",
-    "section": "両側のジニ不純度を1つにまとめる",
-    "text": "両側のジニ不純度を1つにまとめる\n\n縦線 42 mm の場合\n\n\n\n\nアデリー\nヒゲ\n羽数\nジニ不純度\n\n\n\n\n左\n39\n1\n40\n0.05\n\n\n右\n11\n49\n60\n0.30\n\n\n\n\\[\\text{加重平均}=\\frac{40\\times 0.05+60\\times 0.30}{100}\\approx 0.20\\]\n\n加重平均（weighted average）：羽数の多い側を重く数える平均\n小さいほど、うまく分けている"
+    "objectID": "bakery-final.html#peek-depth",
+    "href": "bakery-final.html#peek-depth",
+    "title": "予測の答え合わせ",
+    "section": "深さで、これだけ変わる",
+    "text": "深さで、これだけ変わる\n\n\n\n\n\n\n\n\n\n\n\n浅すぎる木は、日曜の休みさえ表せない\nある深さから先は変わらない\n\n1つのグループに5日以上を残す決まりがあり、木が細かくなりすぎない"
   },
   {
-    "objectID": "gini.html#ワークシート線1本でペンギンを分ける",
-    "href": "gini.html#ワークシート線1本でペンギンを分ける",
-    "title": "いちばん良い線を探す",
-    "section": "ワークシート：線1本でペンギンを分ける",
-    "text": "ワークシート：線1本でペンギンを分ける\n\nワークシート（A4・1枚）\n\n縦線を1本引き、加重平均を計算\n横線を1本引き、加重平均を計算\nグループで、いちばん小さい加重平均を出した線を選択"
+    "objectID": "bakery-final.html#peek-test",
+    "href": "bakery-final.html#peek-test",
+    "title": "予測の答え合わせ",
+    "section": "テストのずれは、検証より大きくなりやすい",
+    "text": "テストのずれは、検証より大きくなりやすい\n\n\n検証データでいちばん良い設定を選ぶと、検証データにたまたま合った分だけ良く見える\n\n試す回数が多いほど、この差は大きくなりやすい\n\n時間がたつと、店の様子も変わる\n\n新しい店、客の入れかわり、値段の変更\n\n\n\n人に伝える成績は、テストデータのずれ"
   },
   {
-    "objectID": "gini.html#peek-search",
-    "href": "gini.html#peek-search",
-    "title": "いちばん良い線を探す",
-    "section": "線の位置をすべて試す",
-    "text": "線の位置をすべて試す\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n結果\n\n\n\n縦線には、加重平均がはっきり小さくなる位置がある\n横線は、どこに引いてもほとんど下がらない\n\nくちばしの高さの線だけでは、この2種類を見分けられない"
+    "objectID": "bakery-final.html#peek-decide",
+    "href": "bakery-final.html#peek-decide",
+    "title": "予測の答え合わせ",
+    "section": "予測から、焼く数を決める",
+    "text": "予測から、焼く数を決める\n\n\n予測が 160 個で、ずれの平均が 24 個なら、160 個ちょうど焼けばよいか\n見逃しと誤報の重さと同じで、はずれ方の重さを考える\n\n\n\n\n\n起きること\n重く見るなら\n\n\n\n\n焼きすぎ\n捨てる費用\n予測より少なめに焼く\n\n\n売り切れ\n売れたはずの利益と、客の信用\n予測より多めに焼く\n\n\n\n\n予測は数字を出すところまで。何個焼くかは、人が決める"
   },
   {
-    "objectID": "gini.html#いちばん良い線",
-    "href": "gini.html#いちばん良い線",
-    "title": "いちばん良い線を探す",
-    "section": "いちばん良い線",
-    "text": "いちばん良い線\n\n\n\n\n\n\n\n\n\n\n\nすべての特徴量の、すべての位置を試して、加重平均がいちばん小さい線を選ぶ"
+    "objectID": "bakery-final.html#peek-steps",
+    "href": "bakery-final.html#peek-steps",
+    "title": "予測の答え合わせ",
+    "section": "データから判断までの手順",
+    "text": "データから判断までの手順\n\n\n問いを決める：何を予測し、その答えで何を決めるか\nデータを確かめる：どう記録されたか、抜けや例外はないか\n分ける：訓練・検証・テスト。未来を予測するなら時間の順\nベースラインを作る：平均や「先週と同じ」\n手がかりと手法を選ぶ：検証データで比べる\n一度だけ採点する：テストデータのずれを添えて伝える\n判断する：はずれたときの重さを考えて、人が決める"
   },
   {
-    "objectID": "gini.html#まとめ",
-    "href": "gini.html#まとめ",
-    "title": "いちばん良い線を探す",
+    "objectID": "bakery-final.html#まとめ",
+    "href": "bakery-final.html#まとめ",
+    "title": "予測の答え合わせ",
     "section": "まとめ",
-    "text": "まとめ\n\n\nジニ不純度：混ざり具合を表す数（0 は混ざりなし、0.5 は半々）\n線の良し悪しは、両側のジニ不純度の加重平均で比べる\nすべての線を試せば、いちばん良い線が決まる\n\nどの特徴量が役に立つかも、同じ計算で分かる"
+    "text": "まとめ\n\n\n手がかりは、多いほど良いわけではない\n設定は検証データで選び、テストデータでの採点は一度だけ\n予測には、ずれの大きさを添える\n予測をどう使うかは、人が決める"
   },
   {
-    "objectID": "gini.html#参考python-で探す",
-    "href": "gini.html#参考python-で探す",
-    "title": "いちばん良い線を探す",
-    "section": "（参考）Python で探す",
-    "text": "（参考）Python で探す\n\nsheet-penguin.csv を作業フォルダ（Python を実行するフォルダ）に置く。\n\nimport pandas as pd    # pip install pandas\n\npenguin = pd.read_csv(\"sheet-penguin.csv\")\n\n\nadelie = penguin[\"species\"] == \"Adelie\"\n\ndef gini(group):\n    \"\"\"group：アデリーなら True の並び\"\"\"\n    p = group.mean()                      # アデリーの割合\n    return 1 - (p**2 + (1 - p)**2)\n\nfor feature in [\"length\", \"depth\"]:\n    results = []\n    for line in sorted(penguin[feature].unique())[1:]:  # 最小値では片側が空になる\n        left = penguin[feature] &lt; line\n        total = left.sum() * gini(adelie[left]) + (~left).sum() * gini(adelie[~left])\n        results.append((total / len(penguin), line))        # 加重平均と、線の位置\n    average, line = min(results)                        # 加重平均がいちばん小さい線\n    print(f\"{feature}: line {line} mm, weighted Gini {average:.3f}\")\n\nlength: line 45.4 mm, weighted Gini 0.110\ndepth: line 18.7 mm, weighted Gini 0.478"
+    "objectID": "bakery-final.html#参考python-で同じことをする",
+    "href": "bakery-final.html#参考python-で同じことをする",
+    "title": "予測の答え合わせ",
+    "section": "（参考）Python で同じことをする",
+    "text": "（参考）Python で同じことをする\n\nbakery.csv を作業フォルダ（Python を実行するフォルダ）に置く。\n\nimport pandas as pd    # pip install pandas\n\nshop = pd.read_csv(\"bakery.csv\")\n\n\nfrom sklearn.ensemble import RandomForestRegressor    # pip install scikit-learn\n\ntrain, valid = shop[shop[\"part\"] == \"train\"], shop[shop[\"part\"] == \"valid\"]\n\nfor features in [[\"temp\", \"rain\"], [\"weekday\", \"holiday\", \"recent\"]]:\n    forest = RandomForestRegressor(100, min_samples_leaf=5, max_features=0.5,\n                                   random_state=0)\n    forest.fit(train[features], train[\"sales\"])\n    error = (forest.predict(valid[features]) - valid[\"sales\"]).abs().mean()\n    print(f\"{', '.join(features)}: {error:.1f}\")\n\ntemp, rain: 54.1\nweekday, holiday, recent: 22.3"
   },
   {
-    "objectID": "index.html#データサイエンス",
-    "href": "index.html#データサイエンス",
+    "objectID": "bakery.html#来週パンを何個焼く",
+    "href": "bakery.html#来週パンを何個焼く",
+    "title": "売上を予測する",
+    "section": "来週、パンを何個焼く？",
+    "text": "来週、パンを何個焼く？\n\n\n多く焼きすぎると、売れ残りを捨てる\n少ないと売り切れて、来てくれた客に売れない\n材料をそろえるため、1週間前に売れる数を予測したい\n\n\n\n\n\n\n\n\n\n\n\nドイツのパン屋1店、1商品の1日ごとの売上　出典：Bakery dataset（opimwue/ddop, BSD-3-Clause）"
+  },
+  {
+    "objectID": "bakery.html#peek-guess",
+    "href": "bakery.html#peek-guess",
+    "title": "売上を予測する",
+    "section": "予想：売上に効くのはどれ？",
+    "text": "予想：売上に効くのはどれ？\n\n\n\n\n手がかり\n予想\n\n\n\n\n気温\n暑いとパンは売れない？\n\n\n雨\n雨の日は客が減る？\n\n\n曜日\n週末はよく売れる？\n\n\n祝日\n休みの日はよく売れる？\n\n\nセール\n安い日はよく売れる？\n\n\n\n\n\n\n\n\n\n\n質問\n\n\nいちばん効くと思うものはどれか。その理由は何か"
+  },
+  {
+    "objectID": "bakery.html#ワークシート来週の売上を予想する",
+    "href": "bakery.html#ワークシート来週の売上を予想する",
+    "title": "売上を予測する",
+    "section": "ワークシート：来週の売上を予想する",
+    "text": "ワークシート：来週の売上を予想する\n\nワークシート（A4・2枚）\n\n70日分の記録を見て、手がかりを順位づけ\n次の7日の売上を予想\n新しい手がかりを1つ考案"
+  },
+  {
+    "objectID": "bakery.html#peek-answers",
+    "href": "bakery.html#peek-answers",
+    "title": "売上を予測する",
+    "section": "7日分の答え",
+    "text": "7日分の答え\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n06/24（日）\n06/25（月）\n06/26（火）\n06/27（水）\n06/28（木）\n06/29（金）\n06/30（土）\n誤差の平均\n\n\n\n\n実際\n0\n170\n179\n166\n150\n143\n176\n\n\n\n先週の同じ曜日\n0\n125\n119\n141\n199\n157\n167\n28.9\n\n\n\n\n\n\n\n\n\n\n質問\n\n\n自分の予想は、「先週の同じ曜日と同じ」と答えるより当たったか"
+  },
+  {
+    "objectID": "bakery.html#peek-weekday",
+    "href": "bakery.html#peek-weekday",
+    "title": "売上を予測する",
+    "section": "日曜と祝日は休み、土曜がいちばん売れる",
+    "text": "日曜と祝日は休み、土曜がいちばん売れる\n\n\n\n\n\n\n\n\n\n\n\n「休みの日はよく売れる」という予想は、店が閉まっているのではずれる\nデータを見る前に、そのデータがどう記録されたかを確かめる"
+  },
+  {
+    "objectID": "bakery.html#peek-weather",
+    "href": "bakery.html#peek-weather",
+    "title": "売上を予測する",
+    "section": "気温と雨は、ほとんど関係がない",
+    "text": "気温と雨は、ほとんど関係がない\n\n\n\n\n\n\n\n\n\n\n\n「効くはず」と「効いている」は違う。データで確かめる"
+  },
+  {
+    "objectID": "bakery.html#peek-make",
+    "href": "bakery.html#peek-make",
+    "title": "売上を予測する",
+    "section": "手がかりは、作ることもできる",
+    "text": "手がかりは、作ることもできる\n\n\n記録にある列だけが、手がかりではない\n特徴量エンジニアリング（feature engineering）：元の列から計算して、新しい特徴量を作ること\n\n\n\n\n作った手がかり\n作り方\nねらい\n\n\n\n\n先週の同じ曜日の売上\n7日前の値\n曜日のくせと、最近の売れ行き\n\n\n最近4週間の平均売上\n7〜34日前の平均\n店の人気の変化\n\n\n\n\n1週間先の予定を立てるので、使えるのは7日以上前の売上だけ"
+  },
+  {
+    "objectID": "bakery.html#peek-leak",
+    "href": "bakery.html#peek-leak",
+    "title": "売上を予測する",
+    "section": "予測する時点で、分かっているものだけを使う",
+    "text": "予測する時点で、分かっているものだけを使う\n\n\n\n\n手がかり\n前の週に分かるか\n\n\n\n\n曜日、祝日、セールの予定\n分かる\n\n\n1週間以上前の売上\n分かる\n\n\nその日の気温と雨\n天気予報でしか分からない\n\n\nその日の客の数\n分からない\n\n\n\n\nデータリーク（data leakage）：予測する時点では分からない情報を、手がかりに混ぜてしまうこと\n\n採点では高い成績が出るのに、本番では使えない"
+  },
+  {
+    "objectID": "bakery.html#peek-split",
+    "href": "bakery.html#peek-split",
+    "title": "売上を予測する",
+    "section": "時間の順に分ける",
+    "text": "時間の順に分ける\n\n\n\n\n\n\n\n\n\n\n\n予測したいのは未来なので、古い日で学び、新しい日で採点する\n日をでたらめに分けると、採点する日の前後の売上から学んでしまう"
+  },
+  {
+    "objectID": "bakery.html#peek-baseline",
+    "href": "bakery.html#peek-baseline",
+    "title": "売上を予測する",
+    "section": "比べる相手を決める",
+    "text": "比べる相手を決める\n\n\n\n\n予測のしかた\n検証データでのずれの平均（個）\n\n\n\n\nいつも、訓練データの平均を答える\n48.1\n\n\n先週の同じ曜日と同じと答える\n27.5\n\n\n\n\nベースライン（baseline）：比べる相手にする、簡単な予測\nベースラインに勝てない予測には、手間をかける意味がない"
+  },
+  {
+    "objectID": "bakery.html#まとめ",
+    "href": "bakery.html#まとめ",
+    "title": "売上を予測する",
+    "section": "まとめ",
+    "text": "まとめ\n\n\n「効くはず」の手がかりが、効いているとは限らない\n特徴量エンジニアリング：元の列から新しい特徴量を作ること\nデータリーク：予測する時点で分からない情報を混ぜてしまうこと\n未来を予測するときは、時間の順に分けて採点する\n簡単な予測（ベースライン）と比べる"
+  },
+  {
+    "objectID": "bakery.html#参考python-で手がかりを作る",
+    "href": "bakery.html#参考python-で手がかりを作る",
+    "title": "売上を予測する",
+    "section": "（参考）Python で手がかりを作る",
+    "text": "（参考）Python で手がかりを作る\n\nbakery.csv を作業フォルダ（Python を実行するフォルダ）に置く。\n\nimport pandas as pd    # pip install pandas\n\nshop = pd.read_csv(\"bakery.csv\")\n\n\nshop[\"lastweek\"] = shop[\"sales\"].shift(7)                     # 7日前の売上\nshop[\"recent\"] = shop[\"sales\"].shift(7).rolling(28).mean()    # 7〜34日前の平均\n\nvalid = shop[shop[\"part\"] == \"valid\"]\nfor name in [\"lastweek\", \"recent\"]:\n    error = (valid[name] - valid[\"sales\"]).abs().mean()\n    print(f\"{name}: {error:.1f}\")\n\nlastweek: 27.5\nrecent: 44.5"
+  },
+  {
+    "objectID": "forest-use.html#ワークシート5本の木をたどる",
+    "href": "forest-use.html#ワークシート5本の木をたどる",
+    "title": "ランダムフォレストを使う",
+    "section": "ワークシート：5本の木をたどる",
+    "text": "ワークシート：5本の木をたどる\n\nワークシート（A4・2枚）\n\n1日を選んで5本の木をすべてたどり、平均を計算\nグループで5日分を集計し、答え合わせ\nどの特徴量が効いているかを予想"
+  },
+  {
+    "objectID": "forest-use.html#peek-answers",
+    "href": "forest-use.html#peek-answers",
+    "title": "ランダムフォレストを使う",
+    "section": "答え合わせ",
+    "text": "答え合わせ\n\n\n\n\n\n\n\n\n\n\n\n\n\nA\nB\nC\nD\nE\n\n\n\n\n気温\n20.4 ℃\n26.0 ℃\n11.2 ℃\n12.4 ℃\n26.2 ℃\n\n\n休日か\n休日\n平日\n平日\n平日\n休日\n\n\n実際の貸出数\n1576\n1246\n376\n1208\n2224\n\n\n\n\n5本のうち、いちばん当たった木は日によって違う\nどの木が当たるかは、答えを見るまで分からない"
+  },
+  {
+    "objectID": "forest-use.html#peek-compare",
+    "href": "forest-use.html#peek-compare",
+    "title": "ランダムフォレストを使う",
+    "section": "同じデータで、手法を比べる",
+    "text": "同じデータで、手法を比べる\n\n自転車の貸出数を、気温・休日か・晴れか・湿度・風速の5つから予測\n\n\n\n\n\n\n\n\n\n\n学習に使っていない日で採点"
+  },
+  {
+    "objectID": "forest-use.html#peek-noise",
+    "href": "forest-use.html#peek-noise",
+    "title": "ランダムフォレストを使う",
+    "section": "関係のない特徴量を混ぜても、崩れにくい",
+    "text": "関係のない特徴量を混ぜても、崩れにくい\n\nでたらめな数字の列を10本足した結果\n\n\n\n手法\n5つの特徴量\n＋ でたらめな列10本\n増えたずれ\n\n\n\n\n線形回帰\n300\n308\n+8\n\n\n木1本\n258\n271\n+13\n\n\nk-NN\n251\n350\n+99\n\n\nランダムフォレスト\n231\n247\n+16\n\n\n\n\nk-NN は、どの特徴量も同じ重さで足すので、でたらめな列に振り回される\n木は、二乗誤差がよく減る質問を選ぶので、でたらめな列はあまり使われない"
+  },
+  {
+    "objectID": "forest-use.html#peek-question",
+    "href": "forest-use.html#peek-question",
+    "title": "ランダムフォレストを使う",
+    "section": "どの特徴量が効いているか、どう調べる？",
+    "text": "どの特徴量が効いているか、どう調べる？\n\n\n線形回帰なら、係数を見れば分かる\nランダムフォレストは木が何百本もあるので、1つずつは読めない\n\n\n\n\n\n\n\n\n質問\n\n\n予測を作り直さずに、「気温がどれだけ役に立っているか」を調べるには、どうすればよいか"
+  },
+  {
+    "objectID": "forest-use.html#peek-permutation",
+    "href": "forest-use.html#peek-permutation",
+    "title": "ランダムフォレストを使う",
+    "section": "並べ替え重要度（Permutation Importance）",
+    "text": "並べ替え重要度（Permutation Importance）\n\n1つの列の値を、日の間ででたらめに入れ替えて、予測がどれだけ悪くなるかを見る\n\n\n\n\n気温\n休日か\n実際の貸出数\n\n\n\n\n1日目\n5 ℃ → 26 ℃\n平日\n120\n\n\n2日目\n26 ℃ → 14 ℃\n休日\n2224\n\n\n3日目\n14 ℃ → 5 ℃\n平日\n640\n\n\n\n\n説明用の例\n\n\n大きく悪くなる：その特徴量に頼っていた\n変わらない：その特徴量がなくても困らない"
+  },
+  {
+    "objectID": "forest-use.html#peek-importance",
+    "href": "forest-use.html#peek-importance",
+    "title": "ランダムフォレストを使う",
+    "section": "気温と休日が、よく効いている",
+    "text": "気温と休日が、よく効いている\n\n\n\n\n\n\n\n\n\n\n\nrandom numbers：比べるために入れた、でたらめな数字の列"
+  },
+  {
+    "objectID": "forest-use.html#重要度は原因を表すわけではない",
+    "href": "forest-use.html#重要度は原因を表すわけではない",
+    "title": "ランダムフォレストを使う",
+    "section": "重要度は、原因を表すわけではない",
+    "text": "重要度は、原因を表すわけではない\n\n\n重要度が示すのは、この予測が何に頼っているか\n\n「気温を上げれば貸出が増える」とまでは言えない\n\n似た特徴量が2つあると、片方を入れ替えてももう片方が補う\n\nどちらの重要度も小さく出る\n\n重要度が低いからといって、関係がないとは限らない"
+  },
+  {
+    "objectID": "forest-use.html#peek-outside",
+    "href": "forest-use.html#peek-outside",
+    "title": "ランダムフォレストを使う",
+    "section": "範囲の外は、苦手なまま",
+    "text": "範囲の外は、苦手なまま\n\n20 ℃ 未満の日だけで学習し、もっと暖かい日を予測\n\n\n\n\n\n\n\n\n\n\n木は、範囲の外では端の平均を答え続ける\n\n木をいくら平均しても、同じことが起きる\n\n記録にない暑さや寒さが来るなら、直線のほうがましなこともある"
+  },
+  {
+    "objectID": "forest-use.html#peek-choose",
+    "href": "forest-use.html#peek-choose",
+    "title": "ランダムフォレストを使う",
+    "section": "手法の選び方",
+    "text": "手法の選び方\n\n\n\n\n大事にしたいこと\n手法\n\n\n\n\n理由を一言で説明したい\n線形回帰、浅い木\n\n\n範囲の外も予測したい\n線形回帰（外挿の限界に注意）\n\n\n似た例を示して納得してもらいたい\nk-NN\n\n\n手間をかけずに、よく当てたい\nランダムフォレスト\n\n\n\n\nまず平均と線形回帰を試し、それよりどれだけ良くなるかで判断する"
+  },
+  {
+    "objectID": "forest-use.html#まとめ",
+    "href": "forest-use.html#まとめ",
+    "title": "ランダムフォレストを使う",
+    "section": "まとめ",
+    "text": "まとめ\n\n\nランダムフォレストは、単位をそろえなくてよく、関係のない特徴量にも強い\n並べ替え重要度：1つの列を入れ替えて、予測がどれだけ悪くなるかを見る方法\n\n予測が何に頼っているかを表す。原因を表すわけではない\n\n範囲の外は予測できない"
+  },
+  {
+    "objectID": "forest-use.html#参考python-で使う",
+    "href": "forest-use.html#参考python-で使う",
+    "title": "ランダムフォレストを使う",
+    "section": "（参考）Python で使う",
+    "text": "（参考）Python で使う\n\nbike.csv を作業フォルダ（Python を実行するフォルダ）に置く。\n\nimport pandas as pd    # pip install pandas\n\nbike = pd.read_csv(\"bike.csv\")\n\n\nfrom sklearn.ensemble import RandomForestRegressor    # pip install scikit-learn\nfrom sklearn.inspection import permutation_importance\nfrom sklearn.model_selection import train_test_split\n\nfeatures = [\"temp\", \"dayoff\", \"clear\", \"humidity\", \"wind\"]\ntrain, test = train_test_split(bike, test_size=0.2, random_state=0)\n\nforest = RandomForestRegressor(200, max_features=0.5, random_state=0)\nforest.fit(train[features], train[\"rides\"])\nerror = (forest.predict(test[features]) - test[\"rides\"]).abs().mean()\nprint(f\"mean absolute error {error:.0f}\")\n\nresult = permutation_importance(forest, test[features], test[\"rides\"], random_state=0,\n                                scoring=\"neg_mean_absolute_error\")\nfor name, value in zip(features, result.importances_mean):\n    print(f\"{name:9s} {value:.0f}\")\n\nmean absolute error 245\ntemp      288\ndayoff    240\nclear     14\nhumidity  51\nwind      30"
+  },
+  {
+    "objectID": "handouts.html#handouts",
+    "href": "handouts.html#handouts",
     "title": "Data Science Lectures",
-    "section": "データサイエンス",
-    "text": "データサイエンス\n\nPDF\n\n\n\n\n\n\n\n\n\n\n線を引いて分ける\n\n\n\n閾値で分類する（迷惑メール）\n良い線とは何か（腫瘍の検査）\n\n\n\n\n\n決定木\n\n\n\nいちばん良い線を探す（ペンギン）\n決定木（タイタニック号）\n過学習（東京の雨）\n\n\n\n\n\n数値を予測する\n\n\n\n似た日を探して予測する（レンタル自転車）\n単位をそろえる（レンタル自転車）"
+    "section": "Handouts",
+    "text": "Handouts\n\n← Lectures\n\nワークシートは A4・白黒で印刷する。番号は講義一覧と対応。\n\n\n\n\n\nワークシート A4\n\n\n\nこの家はいくら？（2枚）\n迷惑メールを「!」の多さで見分ける（1枚）\n検査の線をどこに引くか（1枚）\n線1本でペンギンを分ける（1枚）\n質問を重ねて、生存者を見分ける（2枚）\n2024年の天気で作り、2025年の天気で試す（2枚）\n似た日を探して、貸出数を予測する（2枚）\n単位をそろえて「似た日」を選び直す（1枚）\n重さから燃費を予測する直線を引く（2枚）\nオリンピック100 m走の未来を予測する（2枚）\nコンクリートの強さを、木で予測する（2枚）\n全員でランダムフォレスト（50枚。1人1枚、全部違う紙）\n5本の木で予測する（2枚）\n来週のパンの売上を予想する（2枚）\n売上予測の記録用紙（1枚）\n\n\n\n\n\nスライド\n\n\n\nデータから予測する\n閾値で分類する\n良い線とは何か\nいちばん良い線を探す\n決定木\n過学習\n似た日を探して予測する\n単位をそろえる\n直線を当てはめる\n直線を使う\n回帰木\n全員でランダムフォレスト\nランダムフォレストを使う\n売上を予測する\n予測の答え合わせ"
+  },
+  {
+    "objectID": "introduction.html#この家はいくら",
+    "href": "introduction.html#この家はいくら",
+    "title": "データから予測する",
+    "section": "この家はいくら？",
+    "text": "この家はいくら？\n\n\n台湾・新北市の住宅\n分かっているのは3つ\n\n\n\n\n駅までの距離\n築年数\n歩いて行けるコンビニ\n\n\n\n\n319 m\n13.6 年\n6 軒\n\n\n\n\n\n\n\n\n\n\n質問\n\n\n\n1坪あたりいくらか、予想できるか\n予想するには、あと何が必要か"
+  },
+  {
+    "objectID": "introduction.html#ほかの家の価格を見れば見当がつく",
+    "href": "introduction.html#ほかの家の価格を見れば見当がつく",
+    "title": "データから予測する",
+    "section": "ほかの家の価格を見れば、見当がつく",
+    "text": "ほかの家の価格を見れば、見当がつく\n\n\n\n\n駅まで (m)\n築年数\nコンビニ\n価格（万台湾ドル／坪）\n\n\n\n\n293\n0\n6\n69.7\n\n\n330\n1.1\n5\n51.8\n\n\n330\n1.7\n5\n50.4\n\n\n339\n14.6\n1\n26.5\n\n\n339\n0\n9\n50.8\n\n\n\n\n距離の近い5件　出典：Real Estate Valuation（Yeh, UCI Machine Learning Repository, CC BY 4.0）\n\n\nデータ：過去の記録\n記録があれば、見たことのない家の価格も予想できる"
+  },
+  {
+    "objectID": "introduction.html#ワークシート10件の価格を予想する",
+    "href": "introduction.html#ワークシート10件の価格を予想する",
+    "title": "データから予測する",
+    "section": "ワークシート：10件の価格を予想する",
+    "text": "ワークシート：10件の価格を予想する\n\nワークシート（A4・2枚）\n\n100件の記録を見て、10件の価格を予想\n予想のしかたを記述"
+  },
+  {
+    "objectID": "introduction.html#peek-answers",
+    "href": "introduction.html#peek-answers",
+    "title": "データから予測する",
+    "section": "答え合わせ",
+    "text": "答え合わせ\n\n\n\n\n\n駅まで (m)\n築年数\nコンビニ\n実際の価格\n\n\n\n\n1\n3,948\n23\n0\n25.3\n\n\n2\n319\n13.6\n6\n47.4\n\n\n3\n2,175\n7.6\n3\n27.7\n\n\n4\n431\n30.6\n10\n48.5\n\n\n5\n452\n18.2\n8\n31.6\n\n\n6\n156\n2.5\n4\n36.9\n\n\n7\n530\n29.3\n8\n40.2\n\n\n8\n1,415\n18\n1\n26.6\n\n\n9\n274\n0\n1\n45.4\n\n\n10\n1,009\n19\n0\n22.3\n\n\n\n\n誤差（error）：予想と実際の差"
+  },
+  {
+    "objectID": "introduction.html#peek-three-ways",
+    "href": "introduction.html#peek-three-ways",
+    "title": "データから予測する",
+    "section": "予想のしかたは、大きく3つ",
+    "text": "予想のしかたは、大きく3つ\n\n\n\n\n\n\n\n\n\n\n\n似た家を探して、その価格をまねる\n「駅から遠いほど安い」のような全体の傾向を使う\n「駅から近いか遠いか」で分けて、それぞれの相場を答える"
+  },
+  {
+    "objectID": "introduction.html#peek-machine",
+    "href": "introduction.html#peek-machine",
+    "title": "データから予測する",
+    "section": "機械の予想",
+    "text": "機械の予想\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n誤差の平均\n\n\n\n\n実際\n25.3\n47.4\n27.7\n48.5\n31.6\n36.9\n40.2\n26.6\n45.4\n22.3\n\n\n\n機械\n18.8\n46.1\n27.3\n36.5\n31.9\n47.7\n38.8\n26.0\n49.0\n22.6\n3.7\n\n\n\n\n機械が使ったのは、10件を除いた404件の、同じ3つの手がかりと価格だけ\nどの家にも404件の平均を答えた場合、誤差の平均は 8.7\n\n\n\n\n\n\n\n\n質問\n\n\n自分の誤差の平均は、機械より小さかったか"
+  },
+  {
+    "objectID": "introduction.html#peek-ml",
+    "href": "introduction.html#peek-ml",
+    "title": "データから予測する",
+    "section": "機械学習（Machine Learning）",
+    "text": "機械学習（Machine Learning）\n\n\n機械学習：予測の規則を、人が書く代わりにデータから作ること\n\n\n\n\n\n\n\n\n\n\n規則を作るもの\n例\n\n\n\n\n人が書く\n経験と知識\n「駅から 500 m 以内なら 45」と決める\n\n\n機械学習\nデータ\n404件の記録から、いちばん誤差の小さい規則を探す\n\n\n\n\n良い規則かどうかは、使っていない10件で確かめる"
+  },
+  {
+    "objectID": "introduction.html#データサイエンスdata-science",
+    "href": "introduction.html#データサイエンスdata-science",
+    "title": "データから予測する",
+    "section": "データサイエンス（Data Science）",
+    "text": "データサイエンス（Data Science）\n\n\nデータサイエンス：データから、判断に役立つことを引き出すこと\n\n\n\n\n問い\nデータ\n判断\n\n\n\n\nこのメールは迷惑メールか\n過去のメール\n届けるか、止めるか\n\n\n明日は何台借りられるか\n天気と貸出の記録\n何台用意するか\n\n\n来週は何個売れるか\n過去の売上\n何個焼くか"
+  },
+  {
+    "objectID": "introduction.html#予測は必ずはずれる",
+    "href": "introduction.html#予測は必ずはずれる",
+    "title": "データから予測する",
+    "section": "予測は、必ずはずれる",
+    "text": "予測は、必ずはずれる\n\n\n同じ条件の家でも、価格は違う\n\n記録にない事情がある（日当たり、間取り、売り急ぎ）\n\n大事なのは、はずれないことではなく、どのくらいはずれるかを知っていること\n\n\n予測には、誤差の大きさを添える"
+  },
+  {
+    "objectID": "introduction.html#まとめ",
+    "href": "introduction.html#まとめ",
+    "title": "データから予測する",
+    "section": "まとめ",
+    "text": "まとめ\n\n\nデータ：過去の記録\n機械学習：予測の規則をデータから作ること\nデータサイエンス：データから、判断に役立つことを引き出すこと\n予測の良し悪しは、作るときに使っていないデータでの誤差で測る"
+  },
+  {
+    "objectID": "introduction.html#参考python-で予想する",
+    "href": "introduction.html#参考python-で予想する",
+    "title": "データから予測する",
+    "section": "（参考）Python で予想する",
+    "text": "（参考）Python で予想する\n\nsheet-house.csv を作業フォルダ（Python を実行するフォルダ）に置く。\n\nimport pandas as pd    # pip install pandas\n\nhouse = pd.read_csv(\"sheet-house.csv\")\n\n\nknown = house[house[\"known\"] == 1]    # 価格を見てよい100件\nasked = house[house[\"known\"] == 0]    # 予想する10件\n\nerrors = []\nfor _, home in asked.iterrows():\n    gap = (known[\"station\"] - home[\"station\"]).abs()        # 駅までの距離の差\n    closest = gap.sort_values(kind=\"stable\").index[:5]      # 差の小さい5件\n    guess = known.loc[closest, \"price\"].mean()\n    errors.append(abs(guess - home[\"price\"]))\n    print(f\"guess {guess:.1f}  actual {home['price']:.1f}\")\nprint(f\"mean error {sum(errors) / len(errors):.1f}\")\n\nguess 15.7  actual 25.3\nguess 49.8  actual 47.4\nguess 27.8  actual 27.7\nguess 42.5  actual 48.5\nguess 41.2  actual 31.6\nguess 41.4  actual 36.9\nguess 48.7  actual 40.2\nguess 34.2  actual 26.6\nguess 50.5  actual 45.4\nguess 31.6  actual 22.3\nmean error 6.3"
   },
   {
     "objectID": "knn.html#明日自転車を何台用意する",
@@ -588,6 +1078,90 @@
     "text": "（参考）Python で予測する\n\nsheet-bike.csv を作業フォルダ（Python を実行するフォルダ）に置く。\n\nimport pandas as pd    # pip install pandas\n\nsheet = pd.read_csv(\"sheet-bike.csv\")\n\n\ndays = sheet[:100]      # 記録にある100日\nasked = sheet[100:]     # 予測する4日（A〜D）\n\nfor _, day in asked.iterrows():\n    difference = ((days[\"temp\"] - day[\"temp\"]).abs()\n                  + 10 * (days[\"dayoff\"] != day[\"dayoff\"])\n                  + 5 * (days[\"clear\"] != day[\"clear\"])).round(1)\n    closest = difference.sort_values(kind=\"stable\").index[:5]    # ちがいの小さい5日\n    predicted = days.loc[closest, \"rides\"].mean()\n    print(f\"{day['no']}: predicted {predicted:.0f}, actual {day['rides']}\")\n\nA: predicted 200, actual 198\nB: predicted 244, actual 2\nC: predicted 989, actual 1488\nD: predicted 639, actual 373"
   },
   {
+    "objectID": "linear-regression.html#peek-cars",
+    "href": "linear-regression.html#peek-cars",
+    "title": "直線を当てはめる",
+    "section": "重い車ほど、燃費が悪い",
+    "text": "重い車ほど、燃費が悪い\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n質問\n\n\n重さ 1200 kg の車の燃費は、どのくらいか\n\n\n\n\n\n1970〜1982年の398台　出典：Auto MPG（Quinlan, UCI Machine Learning Repository, CC BY 4.0）"
+  },
+  {
+    "objectID": "linear-regression.html#peek-line",
+    "href": "linear-regression.html#peek-line",
+    "title": "直線を当てはめる",
+    "section": "線形回帰（Linear Regression）",
+    "text": "線形回帰（Linear Regression）\n\n点の並びを、1本の直線で表す\n\\[y=ax+b\\]\n\n\\(x\\)：重さ　　\\(y\\)：燃費の予測\n\\(a\\)：傾き（slope）　\\(x\\) が1増えたときの、\\(y\\) の変化\n\\(b\\)：切片（intercept）　\\(x=0\\) のときの \\(y\\)\n\n\n直線が決まれば、どの重さの車にも予測を答えられる"
+  },
+  {
+    "objectID": "linear-regression.html#peek-residual",
+    "href": "linear-regression.html#peek-residual",
+    "title": "直線を当てはめる",
+    "section": "残差（Residual）：実際の値と直線の差",
+    "text": "残差（Residual）：実際の値と直線の差\n\n\n\n\n\n\n\n\n\n\n\n赤い縦線：10台の残差\n\n点が直線の上にあればプラス、下にあればマイナス"
+  },
+  {
+    "objectID": "linear-regression.html#peek-square",
+    "href": "linear-regression.html#peek-square",
+    "title": "直線を当てはめる",
+    "section": "残差は、二乗してから足す",
+    "text": "残差は、二乗してから足す\n\n残差がこの4つだったとき\n\n\n\n\n1台目\n2台目\n3台目\n4台目\n合計\n\n\n\n\n残差\n＋3\n−3\n＋1\n−1\n0\n\n\n残差の二乗\n9\n9\n1\n1\n20\n\n\n\n\nそのまま足すと、プラスとマイナスが打ち消し合う\n二乗誤差の和（Sum of Squared Errors, SSE）：残差を二乗して足した合計\n\n小さいほど、直線が点に合っている"
+  },
+  {
+    "objectID": "linear-regression.html#ワークシートいちばん合う直線を引く",
+    "href": "linear-regression.html#ワークシートいちばん合う直線を引く",
+    "title": "直線を当てはめる",
+    "section": "ワークシート：いちばん合う直線を引く",
+    "text": "ワークシート：いちばん合う直線を引く\n\nワークシート（A4・2枚）\n\n10台の点に、定規で直線を1本引く\nずれの二乗の合計を計算し、グループで比較\n同じ直線を、100台の図で確認"
+  },
+  {
+    "objectID": "linear-regression.html#peek-three-lines",
+    "href": "linear-regression.html#peek-three-lines",
+    "title": "直線を当てはめる",
+    "section": "直線を変えると、SSE が変わる",
+    "text": "直線を変えると、SSE が変わる"
+  },
+  {
+    "objectID": "linear-regression.html#peek-valley",
+    "href": "linear-regression.html#peek-valley",
+    "title": "直線を当てはめる",
+    "section": "SSE がいちばん小さい傾きは、1つに決まる",
+    "text": "SSE がいちばん小さい傾きは、1つに決まる\n\n\n\n\n\n\n\n\n\n\n\n切片は、傾きごとにいちばん良い値を使った"
+  },
+  {
+    "objectID": "linear-regression.html#peek-least-squares",
+    "href": "linear-regression.html#peek-least-squares",
+    "title": "直線を当てはめる",
+    "section": "最小二乗法（Least Squares）",
+    "text": "最小二乗法（Least Squares）\n\n\n最小二乗法：SSE がいちばん小さい直線を選ぶ方法\n傾きと切片は、計算で求められる\n\n\\[a=\\frac{\\sum (x-\\bar{x})(y-\\bar{y})}{\\sum (x-\\bar{x})^2}\\qquad b=\\bar{y}-a\\bar{x}\\]\n\n\\(\\bar{x},\\ \\bar{y}\\)：\\(x\\) と \\(y\\) の平均　\\(\\sum\\)：すべての点について足す\n\n\n直線は必ず、平均の点 \\((\\bar{x},\\bar{y})\\) を通る"
+  },
+  {
+    "objectID": "linear-regression.html#peek-all",
+    "href": "linear-regression.html#peek-all",
+    "title": "直線を当てはめる",
+    "section": "398台に当てはめた直線",
+    "text": "398台に当てはめた直線\n\n\n\n\n\n\n\n\n\n\n\\[\\text{燃費}\\approx -0.0072\\times\\text{重さ}+19.7\\]\n\n1200 kg の車：\\(-0.0072\\times 1200+19.7\\approx 11.1\\) km/L\n予測と実際のずれの平均：約 1.4 km/L"
+  },
+  {
+    "objectID": "linear-regression.html#peek-slope",
+    "href": "linear-regression.html#peek-slope",
+    "title": "直線を当てはめる",
+    "section": "傾きは、言葉にできる",
+    "text": "傾きは、言葉にできる\n\n傾き \\(-0.0072\\) は、重さが 1 kg 増えると燃費が 0.0072 km/L 下がるという意味\n\n車が 100 kg 重くなると、燃費は約 0.7 km/L 下がる\n\n\n直線の良さは、予測の理由を一言で説明できること"
+  },
+  {
+    "objectID": "linear-regression.html#まとめ",
+    "href": "linear-regression.html#まとめ",
+    "title": "直線を当てはめる",
+    "section": "まとめ",
+    "text": "まとめ\n\n\n線形回帰：点の並びを直線 \\(y=ax+b\\) で表して予測する方法\n残差：実際の値と直線の差\n最小二乗法：残差の二乗の合計がいちばん小さい直線を選ぶ方法\n傾きは「1増えると、いくつ変わるか」を表す"
+  },
+  {
+    "objectID": "linear-regression.html#参考python-で直線を当てはめる",
+    "href": "linear-regression.html#参考python-で直線を当てはめる",
+    "title": "直線を当てはめる",
+    "section": "（参考）Python で直線を当てはめる",
+    "text": "（参考）Python で直線を当てはめる\n\ncar.csv を作業フォルダ（Python を実行するフォルダ）に置く。\n\nimport pandas as pd    # pip install pandas\n\ncar = pd.read_csv(\"car.csv\")\n\n\nx, y = car[\"weight\"], car[\"economy\"]\n\na = ((x - x.mean()) * (y - y.mean())).sum() / ((x - x.mean())**2).sum()    # 傾き\nb = y.mean() - a * x.mean()                                                # 切片\n\nprint(f\"slope {a:.4f}  intercept {b:.1f}\")\nprint(f\"1200 kg: {a * 1200 + b:.1f} km/L\")\n\nslope -0.0072  intercept 19.7\n1200 kg: 11.1 km/L"
+  },
+  {
     "objectID": "overfitting.html#peek-rain",
     "href": "overfitting.html#peek-rain",
     "title": "過学習",
@@ -670,5 +1244,82 @@
     "title": "過学習",
     "section": "（参考）Python で確かめる",
     "text": "（参考）Python で確かめる\n\nrain.csv を作業フォルダ（Python を実行するフォルダ）に置く。\n\nimport pandas as pd    # pip install pandas\n\nrain = pd.read_csv(\"rain.csv\")\n\n\nfrom sklearn.tree import DecisionTreeClassifier    # pip install scikit-learn\n\nfeatures = [\"humidity\", \"pressure\"]\ntrain = rain[rain[\"date\"] &lt; \"2025-01-01\"]     # 2024年\ntest = rain[rain[\"date\"] &gt;= \"2025-01-01\"]     # 2025年\n\nfor depth in [1, 2, 4, 8, None]:              # None：深さの制限なし\n    tree = DecisionTreeClassifier(max_depth=depth, random_state=0)\n    tree.fit(train[features], train[\"rainy\"])\n    print(f\"depth {depth}: train {tree.score(train[features], train['rainy']):.3f}\"\n          f\"  test {tree.score(test[features], test['rainy']):.3f}\")\n\ndepth 1: train 0.863  test 0.893\ndepth 2: train 0.863  test 0.893\ndepth 4: train 0.888  test 0.879\ndepth 8: train 0.945  test 0.858\ndepth None: train 0.992  test 0.805"
+  },
+  {
+    "objectID": "regression-tree.html#peek-data",
+    "href": "regression-tree.html#peek-data",
+    "title": "回帰木",
+    "section": "コンクリートの強さを予測する",
+    "text": "コンクリートの強さを予測する\n\n\nコンクリートは、固まり始めてから何週間もかけて強くなる\nセメントを多く入れると強くなるが、費用も増える\n日数とセメントの量から、強さを予測したい\n\n\n\n\n\n\n\n\n\n\n\n1,030個　出典：Concrete Compressive Strength（Yeh, UCI Machine Learning Repository, CC BY 4.0）"
+  },
+  {
+    "objectID": "regression-tree.html#peek-first",
+    "href": "regression-tree.html#peek-first",
+    "title": "回帰木",
+    "section": "質問で分けて、平均で答える",
+    "text": "質問で分けて、平均で答える\n\n\n\n\n21日未満か\n個数\n強さの平均 (MPa)\n\n\n\n\nはい\n324\n23.5\n\n\nいいえ\n706\n41.4\n\n\n\n\n回帰木（regression tree）：質問で分けて、入ったグループの平均を予測とする木\n\n\n\n\n\n分類の木\n回帰木\n\n\n\n\n答え\n多数決\n平均\n\n\n良い分け方\n両側が混ざっていない\n両側の値がそろっている"
+  },
+  {
+    "objectID": "regression-tree.html#peek-spread",
+    "href": "regression-tree.html#peek-spread",
+    "title": "回帰木",
+    "section": "値がそろっているかを、二乗誤差で測る",
+    "text": "値がそろっているかを、二乗誤差で測る\n\n4個の強さが 10、12、30、32 のとき\n\n\n\n分け方\n平均\n平均からのずれの二乗の合計\n\n\n\n\n分けない\n21\n121 ＋ 81 ＋ 81 ＋ 121 ＝ 404\n\n\n10, 12 ｜ 30, 32\n11 ｜ 31\n1 ＋ 1 ＋ 1 ＋ 1 ＝ 4\n\n\n10 ｜ 12, 30, 32\n10 ｜ 24.7\n0 ＋ 約 243 ＝ 約 243\n\n\n\n\n二乗誤差がいちばん多く減る分け方を選ぶ"
+  },
+  {
+    "objectID": "regression-tree.html#peek-gain",
+    "href": "regression-tree.html#peek-gain",
+    "title": "回帰木",
+    "section": "減る量は、2つの平均から計算できる",
+    "text": "減る量は、2つの平均から計算できる\n\n\\[\\text{減る二乗誤差}=\\frac{n_1\\times n_2}{n_1+n_2}\\times(\\text{平均}_1-\\text{平均}_2)^2\\]\n\n\\(n_1,\\ n_2\\)：両側の個数\n\n10, 12 ｜ 30, 32 の場合\n\\[\\frac{2\\times 2}{4}\\times(11-31)^2=400\\]\n\n404 から 400 減って、残りは 4\n両側の平均の差が大きいほど、良い分け方\n片側が1個だけのような、かたよった分け方は不利になる"
+  },
+  {
+    "objectID": "regression-tree.html#ワークシートコンクリートを分ける",
+    "href": "regression-tree.html#ワークシートコンクリートを分ける",
+    "title": "回帰木",
+    "section": "ワークシート：コンクリートを分ける",
+    "text": "ワークシート：コンクリートを分ける\n\nワークシート（A4・2枚）\n\n日数で分ける線を2通り試し、減る二乗誤差を計算\nセメントの量で分ける線も2通り試行\nグループでいちばん良い線を使い、4個の強さを予測"
+  },
+  {
+    "objectID": "regression-tree.html#peek-sheet",
+    "href": "regression-tree.html#peek-sheet",
+    "title": "回帰木",
+    "section": "40個での、いちばん良い線",
+    "text": "40個での、いちばん良い線\n\n\n\n\n\n\n\n\n\n\nセメント 327.5 で分けると、平均は 28.0 と 53.3\n\n\n\n\nA\nB\nC\nD\n\n\n\n\n予測\n28.0\n28.0\n28.0\n53.3\n\n\n実際\n24\n33\n46\n44"
+  },
+  {
+    "objectID": "regression-tree.html#peek-boxes",
+    "href": "regression-tree.html#peek-boxes",
+    "title": "回帰木",
+    "section": "分けるほど、細かく答えられる",
+    "text": "分けるほど、細かく答えられる\n\n\n\n\n\n\n\n\n\n\n\n1,030個から作った木。数字は、その範囲の予測 (MPa)"
+  },
+  {
+    "objectID": "regression-tree.html#peek-steps",
+    "href": "regression-tree.html#peek-steps",
+    "title": "回帰木",
+    "section": "予測は、階段の形になる",
+    "text": "予測は、階段の形になる\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n結果\n\n\n\n直線は、どこまでも同じ傾きで伸びる\n木は、範囲の外ではいちばん端の平均を答え続ける\n\n記録より暑い日が来ても、予測は増えない\n\n深い木は、たまたま多かった日まで覚えてしまう"
+  },
+  {
+    "objectID": "regression-tree.html#直線と木のちがい",
+    "href": "regression-tree.html#直線と木のちがい",
+    "title": "回帰木",
+    "section": "直線と木のちがい",
+    "text": "直線と木のちがい\n\n\n\n\n\n線形回帰\n回帰木\n\n\n\n\n予測の形\nまっすぐ\n階段\n\n\n途中で変わる関係\n表せない\n表せる\n\n\n範囲の外\n伸び続ける\n端の平均のまま\n\n\n単位の影響\n係数が変わるだけ\n受けない\n\n\n失敗のしかた\n単純すぎる\n深くすると過学習"
+  },
+  {
+    "objectID": "regression-tree.html#まとめ",
+    "href": "regression-tree.html#まとめ",
+    "title": "回帰木",
+    "section": "まとめ",
+    "text": "まとめ\n\n\n回帰木：質問で分けて、グループの平均を予測とする木\n良い質問は、二乗誤差がいちばん多く減るもの\n\n両側の平均の差が大きい分け方\n\n予測は階段の形になり、データの範囲の外では一定になる"
+  },
+  {
+    "objectID": "regression-tree.html#参考python-で回帰木を作る",
+    "href": "regression-tree.html#参考python-で回帰木を作る",
+    "title": "回帰木",
+    "section": "（参考）Python で回帰木を作る",
+    "text": "（参考）Python で回帰木を作る\n\nconcrete.csv を作業フォルダ（Python を実行するフォルダ）に置く。\n\nimport pandas as pd    # pip install pandas\n\nconcrete = pd.read_csv(\"concrete.csv\")\n\n\nfrom sklearn.tree import DecisionTreeRegressor, export_text    # pip install scikit-learn\n\nfeatures = [\"age\", \"cement\"]\ntree = DecisionTreeRegressor(max_depth=2, random_state=0)\ntree.fit(concrete[features], concrete[\"strength\"])\nprint(export_text(tree, feature_names=features))\n\n|--- age &lt;= 21.00\n|   |--- cement &lt;= 354.50\n|   |   |--- value: [18.70]\n|   |--- cement &gt;  354.50\n|   |   |--- value: [35.36]\n|--- age &gt;  21.00\n|   |--- cement &lt;= 352.50\n|   |   |--- value: [36.90]\n|   |--- cement &gt;  352.50\n|   |   |--- value: [56.70]"
   }
 ]

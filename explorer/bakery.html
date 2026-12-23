@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>パン屋の売上を予測する</title>
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<style>
+:root{--ink:#14202b;--blue:#2766ad;--red:#c23b52;--green:#1d7f58;--soft:#eef2f6}
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:1080px;padding:18px 18px 40px;color:var(--ink);font:16px/1.6 system-ui,"Hiragino Sans","Noto Sans CJK JP","Yu Gothic",sans-serif}
+h1{margin:0 0 2px;font-size:24px}
+h2{margin:0 0 8px;font-size:17px}
+p{margin:0 0 10px}
+.cols{display:grid;grid-template-columns:minmax(280px,360px) minmax(0,1fr);gap:16px;align-items:start}
+.box{border:2px solid var(--ink);padding:12px 14px;margin-bottom:16px;background:#fff}
+label.item{display:flex;align-items:center;gap:10px;min-height:38px;cursor:pointer}
+label.item input{width:20px;height:20px;accent-color:var(--blue)}
+.choices{display:flex;flex-wrap:wrap;margin-bottom:12px}
+.choices button{min-width:44px;min-height:40px;margin:0 -2px -2px 0;padding:4px 10px;border:2px solid var(--ink);background:#fff;color:var(--ink);font:inherit;cursor:pointer}
+.choices button[aria-pressed=true]{background:var(--blue);color:#fff}
+.main{width:100%;min-height:50px;border:2px solid var(--ink);background:var(--blue);color:#fff;font:inherit;font-size:18px;font-weight:700;cursor:pointer}
+.main.test{background:var(--red)}
+.main:disabled{background:#6b7783;cursor:default}
+button:focus-visible,input:focus-visible{outline:3px solid #e08a00;outline-offset:2px}
+.score{display:flex;flex-wrap:wrap;gap:8px 26px;align-items:baseline}
+.score b{font-size:40px;line-height:1.1}
+.muted{color:#566270;font-size:14px}
+svg{display:block;width:100%;height:auto}
+.wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+th,td{padding:5px 8px;border-bottom:1.5px solid var(--ink);text-align:right;white-space:nowrap}
+th:nth-child(2),td:nth-child(2){text-align:left;white-space:normal;min-width:170px}
+tr.best td{background:#fbe3c0;font-weight:700}
+.link{border:0;background:none;color:var(--blue);font:inherit;text-decoration:underline;cursor:pointer;padding:6px 0}
+@media (max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}body{padding:12px 12px 32px}.box{padding:10px 12px}}
+</style>
+</head>
+<body>
+<h1>パン屋の売上を予測する</h1>
+<p class="muted">使う手がかりと木の深さを選ぶと、ランダムフォレストが 2018年6月までの売上から学び、7月〜12月の売上を予測する。</p>
+
+<div class="cols">
+<div>
+  <div class="box">
+    <h2>1. 手がかりを選ぶ</h2>
+    <div id="features"></div>
+  </div>
+  <div class="box">
+    <h2>2. 木の深さ</h2>
+    <div class="choices" id="depth"></div>
+    <h2>3. 木の本数</h2>
+    <div class="choices" id="trees"></div>
+    <button class="main" id="run">予測する</button>
+  </div>
+</div>
+<div>
+  <div class="box" aria-live="polite">
+    <h2>検証データでのずれ（1日あたり）</h2>
+    <div class="score"><b id="valid">―</b><span id="train" class="muted">まだ予測していない</span></div>
+    <p class="muted" id="baseline"></p>
+    <div id="chart"></div>
+  </div>
+  <div class="box">
+    <h2>試した記録</h2>
+    <div class="wrap"><table><thead><tr><th>回</th><th>手がかり</th><th>深さ</th><th>本数</th><th>訓練</th><th>検証</th></tr></thead><tbody id="log"></tbody></table></div>
+  </div>
+  <div class="box">
+    <h2>4. テストデータで採点する</h2>
+    <p>いちばん良いと思う設定にしてから押す。<b>採点は一度だけ</b>（2019年1月〜4月の売上）。</p>
+    <button class="main test" id="test">今の設定で決定して採点する</button>
+    <div id="final"></div>
+    <button class="link" id="reset">記録を消して最初から</button>
+  </div>
+</div>
+</div>
+
+<script src="bakery-data.js"></script>
+<script src="forest.js"></script>
+<script>
+(function () {
+  'use strict';
+  var FEATURES = [['weekday', '曜日'], ['month', '月'], ['holiday', '祝日か'], ['school', '学校が休みか'], ['promotion', 'セール中か'],
+    ['temp', '気温'], ['rain', '雨の量'], ['lastweek', '先週の同じ曜日の売上'], ['recent', '最近4週間の平均売上']];
+  var KEY = 'ds-bakery-v1';
+  var $ = function (id) { return document.getElementById(id); };
+  var at = function (name) { return BAKERY.columns.indexOf(name); };
+  var part = function (name) { return BAKERY.rows.filter(function (r) { return r[at('part')] === name; }); };
+  var sales = function (rows) { return rows.map(function (r) { return r[at('sales')]; }); };
+  var data = { train: part('train'), valid: part('valid'), test: part('test') };
+  var lastWeek = function (rows) { return Forest.error(rows.map(function (r) { return r[at('lastweek')]; }), sales(rows)); };
+
+  // Private browsing can refuse storage. The page then works, but forgets the record on reload.
+  var state = { log: [], final: null };
+  try { state = JSON.parse(localStorage.getItem(KEY)) || state; } catch (e) { console.warn('record not restored', e); }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { console.warn('record not saved', e); } }
+
+  var setting = { features: [], depth: 3, trees: 100 };
+
+  FEATURES.forEach(function (f) {
+    var label = document.createElement('label');
+    label.className = 'item';
+    var box = document.createElement('input');
+    box.type = 'checkbox';
+    box.value = f[0];
+    box.addEventListener('change', function () {
+      setting.features = FEATURES.map(function (g) { return g[0]; }).filter(function (n) { return document.querySelector('input[value=' + n + ']').checked; });
+      ready();
+    });
+    label.append(box, f[1]);
+    $('features').append(label);
+  });
+
+  function choices(id, values, names) {
+    values.forEach(function (v, i) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = names[i];
+      b.setAttribute('aria-pressed', setting[id] === v);
+      b.addEventListener('click', function () {
+        setting[id] = v;
+        Array.prototype.forEach.call($(id).children, function (c) { c.setAttribute('aria-pressed', c === b); });
+      });
+      $(id).append(b);
+    });
+  }
+  choices('depth', [1, 2, 3, 4, 6, 8, 0], ['1', '2', '3', '4', '6', '8', '制限なし']);
+  choices('trees', [1, 10, 100], ['1', '10', '100']);
+
+  function rowsOf(list) {
+    return list.map(function (r) { return setting.features.map(function (f) { return r[at(f)]; }); });
+  }
+  function build() {
+    return Forest.forest(rowsOf(data.train), sales(data.train), { depth: setting.depth || Infinity, trees: setting.trees });
+  }
+  function guess(model, name) {
+    return rowsOf(data[name]).map(function (x) { return Forest.predict(model, x); });
+  }
+
+  function chart(actual, predicted) {
+    var n = 56, W = 640, H = 230, L = 40, B = 24;
+    var a = actual.slice(0, n), p = predicted.slice(0, n);
+    var top = Math.max.apply(null, a.concat(p)) * 1.08;
+    var x = function (i) { return L + i * (W - L - 8) / (n - 1); };
+    var y = function (v) { return H - B - v * (H - B - 10) / top; };
+    var path = function (v) { return v.map(function (q, i) { return (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(q).toFixed(1); }).join(''); };
+    var ticks = [0, 100, 200].filter(function (t) { return t < top; }).map(function (t) {
+      return '<path d="M' + L + ' ' + y(t) + 'H' + W + '" stroke="#dfe5ec"/><text x="' + (L - 6) + '" y="' + (y(t) + 4) + '" text-anchor="end">' + t + '</text>';
+    }).join('');
+    $('chart').innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" font-size="12" role="img" aria-label="7月からの8週間の、実際の売上と予測">' + ticks +
+      '<path d="' + path(a) + '" fill="none" stroke="#14202b" stroke-width="1.6"/><path d="' + path(p) + '" fill="none" stroke="#c23b52" stroke-width="2.2"/>' +
+      '<text x="' + L + '" y="' + (H - 6) + '">2018年7月1日から8週間</text>' +
+      '<text x="' + (W - 8) + '" y="' + (H - 6) + '" text-anchor="end"><tspan fill="#14202b">黒：実際　</tspan><tspan fill="#c23b52">赤：予測</tspan></text></svg>';
+  }
+
+  function names(features) {
+    return FEATURES.filter(function (f) { return features.indexOf(f[0]) >= 0; }).map(function (f) { return f[1]; }).join('、');
+  }
+  function show() {
+    var best = Math.min.apply(null, state.log.map(function (r) { return r.valid; }));
+    $('log').replaceChildren.apply($('log'), state.log.map(function (r, i) {
+      var tr = document.createElement('tr');
+      if (r.valid === best) tr.className = 'best';
+      [i + 1, names(r.features), r.depth || 'なし', r.trees, r.train.toFixed(1), r.valid.toFixed(1)].forEach(function (v) {
+        var td = document.createElement('td');
+        td.textContent = v;
+        tr.append(td);
+      });
+      return tr;
+    }));
+    if (state.final) {
+      $('final').innerHTML = '<p style="margin-top:12px">テストデータでのずれ： <b style="font-size:30px"></b> 個（先週と同じと答えた場合 ' + lastWeek(data.test).toFixed(1) + ' 個）</p><p class="muted"></p>';
+      $('final').querySelector('b').textContent = state.final.test.toFixed(1);
+      $('final').querySelector('.muted').textContent = '決めた設定：' + names(state.final.features) + '／深さ ' + (state.final.depth || '制限なし') + '／' + state.final.trees + ' 本（検証では ' + state.final.valid.toFixed(1) + ' 個）';
+    } else {
+      $('final').replaceChildren();
+    }
+    ready();
+  }
+  function ready() {
+    $('run').disabled = !setting.features.length;
+    $('test').disabled = !setting.features.length || !!state.final;
+  }
+
+  function evaluate() {
+    var model = build();
+    var predicted = guess(model, 'valid');
+    var result = { features: setting.features.slice(), depth: setting.depth, trees: setting.trees,
+      train: Forest.error(guess(model, 'train'), sales(data.train)), valid: Forest.error(predicted, sales(data.valid)) };
+    $('valid').textContent = result.valid.toFixed(1) + ' 個';
+    $('train').textContent = '訓練データでは ' + result.train.toFixed(1) + ' 個';
+    chart(sales(data.valid), predicted);
+    return { model: model, result: result };
+  }
+
+  $('baseline').textContent = '比べる相手：「先週の同じ曜日と同じ」と答えた場合 ' + lastWeek(data.valid).toFixed(1) + ' 個';
+  $('run').addEventListener('click', function () {
+    state.log.push(evaluate().result);
+    save();
+    show();
+  });
+  $('test').addEventListener('click', function () {
+    if (!confirm('今の設定で採点する。採点は一度だけで、あとから設定は変えられない。')) return;
+    var done = evaluate();
+    done.result.test = Forest.error(guess(done.model, 'test'), sales(data.test));
+    state.final = done.result;
+    save();
+    show();
+  });
+  $('reset').addEventListener('click', function () {
+    if (!confirm('試した記録と採点の結果を消す。')) return;
+    state = { log: [], final: null };
+    save();
+    show();
+  });
+  show();
+})();
+</script>
+</body>
+</html>
