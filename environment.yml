@@ -1,4 +1,6 @@
-name: ds
+# The environment is shared with ai-lectures: same name, and only packages that
+# course's environment.yml also lists. Add a package to both files.
+name: ai
 channels:
   - conda-forge
   - nodefaults

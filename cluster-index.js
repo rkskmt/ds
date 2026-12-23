@@ -11,9 +11,12 @@
 (function () {
   'use strict';
 
-  var MIN_WIDTH = 900;        // narrower: leave the page to the theme's layout
-  var MIN_HEIGHT = 470;
-  var DOTS = 130;             // small dots per cluster
+  var PLOT = '(min-width: 720px)';   // a narrower window (a phone) gets the list
+  var SIDE_BY_SIDE = 215;     // width a cluster needs in a single row, labels wrapped
+  var COLUMN = 300;           // width of a cluster once there are several rows
+  var GAP = 24;               // between two lectures of a cluster, at least
+  var STAGGER = 90;           // extra height that lets neighbors stand at two levels
+  var DOTS = 130;             // small dots in a large cluster
   var K = 5;
   var COLORS = 5;             // --c1 … --c5 in cluster-index.css
   var LEVEL = [0.37, 0.63];    // height of the cluster centers, in turn
@@ -54,36 +57,68 @@
     var dots = [];
     var probe = null;
     var drawnFor = '';
+    var wide = window.matchMedia(PLOT);
 
-    function place(width, height) {
-      var column = width / clusters.length;
-      clusters.forEach(function (c, i) {
-        var sizes = c.items.map(function (item) { return { w: item.offsetWidth, h: item.offsetHeight }; });
-        var shift = Math.min(74, column * 0.16);
-        var labels = sizes.reduce(function (sum, s) { return sum + s.h; }, 0);
-        var gap = clamp((height * 0.4 - labels) / sizes.length, 30, 58);
-        var tall = labels + gap * (sizes.length - 1);
-        var wide = Math.max.apply(null, sizes.map(function (s) { return s.w; })) + (sizes.length > 1 ? shift : 0);
-        var title = { w: c.name.offsetWidth, h: c.name.offsetHeight };
-        c.rx = Math.max(Math.min(wide / 2 + 62, column * 0.56), column * 0.5);
-        c.ry = Math.min(Math.max(tall / 2 + 60, c.rx * 0.68), height / 2 - title.h);
-        c.tilt = TILT[i % TILT.length] * Math.PI / 180;
-        c.x = clamp(column * (i + 0.5), wide / 2 + 14, width - wide / 2 - 14);
-        c.y = clamp(height * (clusters.length > 1 ? LEVEL[i % LEVEL.length] : 0.5), c.ry + title.h + 8, height - c.ry - 6);
-        c.boxes = [];
-        var y = c.y - tall / 2;
-        c.items.forEach(function (item, j) {
-          var x = c.x - wide / 2 + (j % 2 ? shift : 0);
-          item.style.left = x + 'px';
-          item.style.top = y + 'px';
-          c.boxes.push([x - 7, y - 7, x + sizes[j].w + 7, y + sizes[j].h + 7]);
-          y += sizes[j].h + gap;
+    // Clusters stand side by side while each has room for its labels, otherwise
+    // in rows. Returns the rows with the height each of them needs.
+    function rowsFor(width) {
+      var n = clusters.length;
+      var columns = width / n >= SIDE_BY_SIDE ? n : Math.max(1, Math.floor(width / COLUMN));
+      var rows = [];
+      for (var i = 0; i < n; i += columns) rows.push({ clusters: clusters.slice(i, i + columns) });
+      return rows;
+    }
+
+    function measure(rows, width) {
+      rows.forEach(function (row) {
+        row.column = width / row.clusters.length;
+        row.clusters.forEach(function (c) {
+          c.items.forEach(function (item) {
+            item.style.setProperty('--item-max', Math.min(240, Math.round(row.column * 0.8)) + 'px');
+          });
         });
-        var left = clamp(c.x - title.w / 2, 0, width - title.w);
-        var top = Math.max(4, c.y - tall / 2 - title.h - 26);
-        c.name.style.left = left + 'px';
-        c.name.style.top = top + 'px';
-        c.boxes.push([left, top - 3, left + title.w, top + title.h + 3]);
+        row.need = Math.max.apply(null, row.clusters.map(function (c) {
+          c.sizes = c.items.map(function (item) { return { w: item.offsetWidth, h: item.offsetHeight }; });
+          c.title = { w: c.name.offsetWidth, h: c.name.offsetHeight };
+          c.labels = c.sizes.reduce(function (sum, s) { return sum + s.h; }, 0);
+          return c.labels + GAP * (c.sizes.length - 1) + c.title.h + 100;
+        }));
+      });
+    }
+
+    function place(rows, width, height) {
+      var needed = rows.reduce(function (sum, row) { return sum + row.need; }, 0);
+      var top = 0, index = 0;
+      rows.forEach(function (row) {
+        var tallRow = row.need + (height - needed) / rows.length;
+        row.clusters.forEach(function (c, i) {
+          var many = c.sizes.length > 1;
+          var shift = many ? Math.min(74, row.column * 0.14) : 0;
+          var gap = clamp((tallRow * 0.4 - c.labels) / c.sizes.length, GAP, 58);
+          var tall = c.labels + gap * (c.sizes.length - 1);
+          var wide = Math.max.apply(null, c.sizes.map(function (s) { return s.w; })) + shift;
+          c.rx = clamp(Math.min(wide / 2 + 62, row.column * 0.56), row.column * 0.5, 270);
+          c.ry = Math.max(tall / 2 + 50, Math.min(c.rx * 0.68, tallRow / 2 - 10));
+          c.tilt = TILT[index++ % TILT.length];
+          c.x = clamp(row.column * (i + 0.5), wide / 2 + 14, width - wide / 2 - 14);
+          c.y = top + clamp(tallRow * (row.clusters.length > 1 ? LEVEL[i % LEVEL.length] : 0.52),
+            tall / 2 + c.title.h + 34, tallRow - tall / 2 - 40);
+          c.boxes = [];
+          var y = c.y - tall / 2;
+          c.items.forEach(function (item, j) {
+            var x = c.x - wide / 2 + (j % 2 ? shift : 0);
+            item.style.left = x + 'px';
+            item.style.top = y + 'px';
+            c.boxes.push([x - 7, y - 7, x + c.sizes[j].w + 7, y + c.sizes[j].h + 7]);
+            y += c.sizes[j].h + gap;
+          });
+          var nameLeft = clamp(c.x - c.title.w / 2, 4, width - c.title.w - 4);
+          var nameTop = c.y - tall / 2 - c.title.h - 26;
+          c.name.style.left = nameLeft + 'px';
+          c.name.style.top = nameTop + 'px';
+          c.boxes.push([nameLeft, nameTop - 3, nameLeft + c.title.w, nameTop + c.title.h + 3]);
+        });
+        top += tallRow;
       });
     }
 
@@ -99,22 +134,24 @@
       for (var gy = height - step; gy > 0; gy -= step) el('path', { 'class': 'grid-line', d: 'M0 ' + gy + 'H' + width }, svg);
       el('path', { 'class': 'axis', d: 'M1 0V' + (height - 1) + 'H' + width }, svg);
 
-      var taken = [];
+      var taken = [[0, height - 34, 330, height]];     // the note
       clusters.forEach(function (c) { taken = taken.concat(c.boxes); });
       clusters.forEach(function (c, i) {
         c.layer = el('g', { 'class': 'cluster-group', style: '--c:' + c.color }, svg);
         [1, 0.62].forEach(function (size) {      // two contours of the cloud
           el('ellipse', { 'class': 'area', rx: c.rx * size, ry: c.ry * size,
-                          transform: 'translate(' + c.x + ' ' + c.y + ') rotate(' + TILT[i % TILT.length] + ')' }, c.layer);
+                          transform: 'translate(' + c.x + ' ' + c.y + ') rotate(' + c.tilt + ')' }, c.layer);
         });
         var next = random(i + 1);
-        for (var made = 0, tries = 0; made < DOTS && tries < DOTS * 40; tries++) {
+        var tilt = c.tilt * Math.PI / 180;
+        var count = Math.round(clamp(c.rx * c.ry / 300, 50, DOTS));
+        for (var made = 0, tries = 0; made < count && tries < count * 40; tries++) {
           var r = Math.sqrt(-2 * Math.log(1 - next()));      // Box-Muller: a normal cloud
           var angle = 2 * Math.PI * next();
           var u = r * Math.cos(angle) * c.rx * 0.48;
           var v = r * Math.sin(angle) * c.ry * 0.48;
-          var x = c.x + u * Math.cos(c.tilt) - v * Math.sin(c.tilt);
-          var y = c.y + u * Math.sin(c.tilt) + v * Math.cos(c.tilt);
+          var x = c.x + u * Math.cos(tilt) - v * Math.sin(tilt);
+          var y = c.y + u * Math.sin(tilt) + v * Math.cos(tilt);
           var free = x > 8 && x < width - 8 && y > 8 && y < height - 8 && !taken.some(function (b) {
             return x > b[0] && x < b[2] && y > b[1] && y < b[3];
           });
@@ -159,34 +196,32 @@
       });
     }
 
+    function showList() {
+      if (!root.classList.contains('cluster-on')) return;
+      root.classList.remove('cluster-on', 'compact');
+      root.style.paddingTop = '';
+      forget();
+      focus(null);
+      drawnFor = '';
+    }
+
     function layOut() {
       var width = root.clientWidth;
       if (!width) return;     // hidden
-      if (width < MIN_WIDTH) {
-        if (root.classList.contains('cluster-on')) {
-          root.classList.remove('cluster-on');
-          root.style.paddingTop = '';
-          forget();
-          focus(null);
-          drawnFor = '';
-        }
-        return;
-      }
+      if (!wide.matches) { showList(); return; }
+      var rows = rowsFor(width);
       root.classList.add('cluster-on');
-      root.style.setProperty('--item-max', Math.min(240, Math.round(width / clusters.length * 0.8)) + 'px');
-      var need = Math.max.apply(null, clusters.map(function (c) {
-        return c.items.reduce(function (sum, item) { return sum + item.offsetHeight + 30; }, 0) + 170;
-      }));
+      root.classList.toggle('compact', width / rows[0].clusters.length < COLUMN);
+      measure(rows, width);
+      var needed = rows.reduce(function (sum, row) { return sum + row.need; }, 0) + (rows.length === 1 ? STAGGER : 0);
       var scale = root.getBoundingClientRect().width / root.offsetWidth;
       var room = (window.innerHeight - root.getBoundingClientRect().top) / scale - 34;
-      var height = Math.round(Math.max(MIN_HEIGHT, need, Math.min(room, 760)));
-      var key = width + 'x' + height + ':' + clusters.map(function (c) {
-        return c.items.map(function (item) { return item.offsetWidth + ',' + item.offsetHeight; }).join(' ');
-      }).join('|');
+      var height = Math.round(Math.max(needed, Math.min(room, 760)));
+      var key = width + 'x' + height + ':' + clusters.map(function (c) { return JSON.stringify(c.sizes); }).join('|');
       if (key === drawnFor) return;
       drawnFor = key;
       root.style.paddingTop = height + 'px';
-      place(width, height);
+      place(rows, width, height);
       draw(width, height);
     }
 
@@ -210,8 +245,9 @@
 
     new ResizeObserver(layOut).observe(root);
     window.addEventListener('resize', layOut);
+    wide.addEventListener('change', layOut);
     document.fonts.ready.then(layOut);
   }
 
-  document.querySelectorAll('.lectures.cluster').forEach(setUp);
+  setUp(document.getElementById('lecture-map'));
 })();

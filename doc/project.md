@@ -5,7 +5,7 @@ Quarto-based lecture website ("Data Science Lectures"): slide decks in Japanese,
 ## Structure
 
 - `*.qmd`: decks; `index.qmd`: list of lectures; `handouts.qmd`: list of the PDFs
-- `cluster-index.js`, `cluster-index.css`: draw the list of `index.qmd` as a scatter plot, one cluster per category. They read the Markdown list, so a new lecture or category needs only a line there. In a window narrower than 900px, or without JavaScript, the page shows the theme's network layout
+- `cluster-index.js`, `cluster-index.css`: draw the list of `index.qmd` as a scatter plot, one cluster per category. They read the Markdown list, so a new lecture or category needs only a line there. A window narrower than 720px (a phone) gets the plain list
 - `worksheets/`: text (`*.md`) and print style (`style.css`) of the worksheets
 - `data/`: the CSV files the decks, the worksheets and the students read ([data/README.md](../data/README.md))
 - `tools/`: data preparation, worksheets, checks, measurements ([tools/README.md](../tools/README.md))

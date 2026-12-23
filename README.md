@@ -15,11 +15,11 @@
 
 ```bash
 python setup.py
-conda activate ds
+conda activate ai
 ```
 
 `setup.py` が以下をまとめて行う：
-- `environment.yml` に基づく conda 環境 `ds` の作成・更新
+- `environment.yml` に基づく conda 環境 `ai` の作成・更新（[ai-lectures](https://github.com/rkskmt/ai-lectures) と共用）
 - `QUARTO_PYTHON` 自動設定の activate フック
 
 Windows でも同じコマンドで動く（`conda` が使えるシェル — Miniforge Prompt、または `conda init powershell` 後の PowerShell — で実行）。Linux との違い：

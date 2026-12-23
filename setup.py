@@ -27,7 +27,7 @@ import tempfile
 import urllib.request
 from pathlib import Path
 
-ENV_NAME = "ds"
+ENV_NAME = "ai"  # shared with ai-lectures
 
 # Windows only (see module docstring)
 D2_VERSION = "0.7.1"
