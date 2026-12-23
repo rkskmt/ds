@@ -1,0 +1,69 @@
+/* Lecture index drawn as a scatter plot (cluster-index.js places everything).
+
+   .cluster-on is set from 720px up; a phone gets a list of cards. The page sits
+   on the network layout of the theme, which restyles its labels at several
+   widths. Every rule of the plot therefore starts with #lecture-map: an id
+   outranks all of those rules, so none of them reaches the plot. Hiding
+   .net-lines also switches the theme's network-ui.js off. */
+#lecture-map{--c1:#2766ad;--c2:#c23b52;--c3:#1d7f58;--c4:#a86100;--c5:#6a48bd}
+#lecture-map > .net-lines{display:none}
+#lecture-map .cluster-item::before{background:var(--c)!important;color:#fff!important}
+
+#lecture-map .topic{display:block;color:#566270;font-size:.86em;font-weight:600}
+
+/* phone: one card per category. The band carries a few dots of its cluster;
+   a whole row is the link. */
+#lecture-map:not(.cluster-on){display:flex!important;flex-direction:column;gap:18px}
+#lecture-map:not(.cluster-on) > .cluster-plot{display:none}
+#lecture-map:not(.cluster-on) .cluster-card{display:block;border:2px solid var(--c);background:#fff}
+#lecture-map:not(.cluster-on) .cluster-card::before{content:none!important}
+#lecture-map:not(.cluster-on) .cluster-name{position:relative;overflow:hidden;margin:0!important;padding:11px 16px!important;background:var(--c)!important;
+  color:#fff!important;font-size:18px!important;line-height:1.35;text-align:left;-webkit-text-stroke:0}
+#lecture-map:not(.cluster-on) .cluster-card ul{display:block!important}
+#lecture-map:not(.cluster-on) .cluster-card li{margin:0!important}
+#lecture-map:not(.cluster-on) .cluster-card li + li{border-top:1.5px solid var(--c)!important}
+#lecture-map:not(.cluster-on) a.cluster-item{position:static;display:flex;flex:1;align-items:center;gap:14px;min-height:64px;box-sizing:border-box;padding:10px 14px;
+  color:#14202b!important;font-size:17px;line-height:1.35;text-align:left}
+#lecture-map:not(.cluster-on) a.cluster-item::before{flex:0 0 42px;width:42px!important;height:42px!important;font-size:17px}
+#lecture-map:not(.cluster-on) a.cluster-item::after{content:""!important;flex:0 0 9px;width:9px;height:9px;margin:0 5px 0 auto;box-sizing:border-box;
+  border:solid var(--c);border-width:2.5px 2.5px 0 0;background:none!important;-webkit-mask:none!important;mask:none!important;opacity:.75;transform:rotate(45deg)}
+#lecture-map:not(.cluster-on) a.cluster-item:is(:hover,:active,:focus-visible){background:color-mix(in srgb,var(--c) 9%,#fff)}
+#lecture-map:not(.cluster-on) a.cluster-item:focus-visible{outline:3px solid var(--c);outline-offset:-3px;border-radius:0}
+.band-dots{position:absolute;right:0;top:0;height:100%;width:150px;fill:#fff;fill-opacity:.5;pointer-events:none}
+#lecture-map.cluster-on .band-dots{display:none}
+
+#lecture-map.cluster-on{display:block!important}
+#lecture-map.cluster-on > .cluster-plot{position:absolute;left:0;top:0;overflow:hidden;cursor:crosshair}
+#lecture-map.cluster-on .lec-group:not(:has(.app)){position:static;display:block}
+#lecture-map.cluster-on .lec-group:not(:has(.app)) :is(.grid,ul,li){position:static!important;display:block!important;margin:0!important}
+#lecture-map.cluster-on .lec-group:has(.app){margin-top:18px}
+
+/* category name and lectures: absolute, at the coordinates the script sets */
+#lecture-map.cluster-on .cluster-name{position:absolute;margin:0!important;padding:0 8px!important;white-space:nowrap;text-align:left;
+  color:var(--c)!important;font-size:21px!important;text-shadow:0 0 4px #fff,0 0 4px #fff,0 0 8px #fff;-webkit-text-stroke:0;pointer-events:none}
+#lecture-map.cluster-on a.cluster-item{position:absolute;display:flex;flex-flow:row nowrap;align-items:center;gap:10px;width:max-content;max-width:var(--item-max);
+  color:#14202b!important;font-size:16.5px;line-height:1.3;text-align:left;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 6px #fff;transition:color .16s ease}
+#lecture-map.cluster-on a.cluster-item::before{flex:0 0 48px;width:48px!important;height:48px!important;font-size:19px;
+  text-shadow:none;box-shadow:0 0 0 3px #fff;transition:transform .16s ease}
+#lecture-map.cluster-on.compact .cluster-name{font-size:18px!important}
+#lecture-map.cluster-on.compact a.cluster-item{gap:8px;font-size:14.5px}
+#lecture-map.cluster-on.compact a.cluster-item::before{flex-basis:40px;width:40px!important;height:40px!important;font-size:16px}
+#lecture-map.cluster-on a.cluster-item:is(:hover,:focus-visible){color:var(--c)!important}
+#lecture-map.cluster-on a.cluster-item:is(:hover,:focus-visible)::before{transform:scale(1.14)}
+#lecture-map.cluster-on a.cluster-item:focus-visible{outline-color:var(--c);border-radius:0}
+
+/* plot */
+.cluster-plot .grid-line{stroke:#e9edf2;stroke-width:1}
+.cluster-plot .axis{stroke:#8b96a3;stroke-width:1.4;fill:none}
+.cluster-plot .area{fill:var(--c);fill-opacity:.055;transition:fill-opacity .16s ease}
+.cluster-plot .dot{fill:var(--c);fill-opacity:.42;transition:fill-opacity .16s ease}
+.cluster-plot .near{fill-opacity:1}
+.cluster-plot .link{stroke:var(--c);stroke-width:1.6;stroke-opacity:.75}
+.cluster-plot .probe{fill:var(--c);fill-opacity:.18;stroke:var(--c);stroke-width:2.4}
+.cluster-plot .note{fill:#5b6773;font-size:13px}
+.has-focus .cluster-group:not(.in-focus) :is(.dot,.area){fill-opacity:.05}
+.has-focus .cluster-group.in-focus .dot{fill-opacity:.8}
+.has-focus .cluster-group.in-focus .area{fill-opacity:.13}
+@media (prefers-reduced-motion:reduce){
+  .cluster-plot *,#lecture-map.cluster-on :is(.cluster-item,.cluster-item::before){transition:none!important}
+}

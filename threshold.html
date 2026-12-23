@@ -261,7 +261,7 @@
   <script src="toc-ui.js" defer=""></script>
   <script src="network-ui.js" defer=""></script>
   <script src="attention-ui.js" defer=""></script>
-  <meta name="qmd-web-source" content="8b3a992293a460356e6b0e9e09aa4616c74270b0">
+  <meta name="qmd-web-source" content="3c848626f548f29fc9cafb5137b8f2bd3fffc73a">
 </head>
 <body class="quarto-light">
   <div class="reveal">
@@ -285,12 +285,12 @@ rkskmt
 <div class="slide-body">
 <div class="columns">
 <div class="column" style="width:50%;">
-<div class="prompt">
+<div style="border:2px solid #14202b; padding:0.4em 1em;">
 <p><strong>当選のお知らせ!!!</strong></p>
 <p>おめでとうございます!! 今すぐ下のリンクから受け取ってください!!!</p>
 </div>
 </div><div class="column" style="width:50%;">
-<div class="prompt">
+<div style="border:2px solid #14202b; padding:0.4em 1em;">
 <p><strong>明日の打ち合わせ</strong></p>
 <p>会議室が変わりました。 10時に3階の会議室へお願いします。</p>
 </div>
@@ -389,7 +389,7 @@ rkskmt
 <section id="peek-mail" class="slide level2">
 <h2>実際のメール100通</h2>
 <div class="slide-body">
-<div id="ece557d1" class="cell" data-execution_count="2">
+<div id="51e519b1" class="cell" data-execution_count="2">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -424,7 +424,7 @@ rkskmt
 <section id="peek-threshold" class="slide level2">
 <h2>閾値（<span class="en">Threshold</span>）</h2>
 <div class="slide-body">
-<div id="f72549ff" class="cell" data-execution_count="3">
+<div id="92f7890d" class="cell" data-execution_count="3">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -552,7 +552,7 @@ rkskmt
 <section id="peek-move-line" class="slide level2">
 <h2>線を動かすと、間違いの中身が変わる</h2>
 <div class="slide-body">
-<div id="a1f3c974" class="cell" data-execution_count="5">
+<div id="47af8073" class="cell" data-execution_count="5">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -644,12 +644,12 @@ rkskmt
 <h2>（参考）Python で数える</h2>
 <div class="slide-body">
 <p><a href="data/sheet-mail.csv">sheet-mail.csv</a> を作業フォルダ（Python を実行するフォルダ）に置く。</p>
-<div id="32070283" class="cell" data-execution_count="7">
+<div id="8796fcaf" class="cell" data-execution_count="7">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a aria-label="1"></a><span class="im">import</span> pandas <span class="im">as</span> pd    <span class="co"># pip install pandas</span></span>
 <span id="cb1-2"><a aria-label="2"></a></span>
 <span id="cb1-3"><a aria-label="3"></a>mail <span class="op">=</span> pd.read_csv(<span class="st">"sheet-mail.csv"</span>)    <span class="co"># exclaim：「!」の個数、spam：1 = 迷惑、0 = 普通</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<div id="ea8e70d3" class="cell" data-execution_count="9">
+<div id="395a3113" class="cell" data-execution_count="9">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a aria-label="1"></a>threshold <span class="op">=</span> <span class="fl">0.5</span></span>
 <span id="cb2-2"><a aria-label="2"></a>judged <span class="op">=</span> mail[<span class="st">"exclaim"</span>] <span class="op">&gt;=</span> threshold    <span class="co"># 迷惑と判定したメールが True</span></span>
 <span id="cb2-3"><a aria-label="3"></a>spam <span class="op">=</span> mail[<span class="st">"spam"</span>] <span class="op">==</span> <span class="dv">1</span>                 <span class="co"># 実際に迷惑メールなら True</span></span>

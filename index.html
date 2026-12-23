@@ -192,7 +192,7 @@
   <script src="toc-ui.js" defer=""></script>
   <script src="network-ui.js" defer=""></script>
   <script src="attention-ui.js" defer=""></script>
-  <meta name="qmd-web-source" content="db9202e5ae3854b998639659070fff4015022a6d">
+  <meta name="qmd-web-source" content="b1cb827dc0a82c1cf8d0603bc7f02825cf2d725c">
 </head>
 <body class="quarto-light">
   <div class="reveal">
@@ -210,7 +210,7 @@
 </div>
 </div>
 <style>.reveal{--network-accent:#0b5cab;--network-accent-ink:#fff;--network-active:#e2731c;--network-active-ink:#000;--network-line:#bcc5cf;--network-line-width:1px;--network-node-size:42px;}</style>
-<div class="lectures network" style="--net-layers:3">
+<div id="lecture-map" class="lectures network" style="--net-layers:3">
 <div class="lec-group">
 <div id="線を引いて分ける" class="sec cat1">
 線を引いて分ける
@@ -246,6 +246,9 @@
 </div>
 </div>
 </div>
+<!-- カテゴリを散布図のかたまりとして描く（この一覧ページだけで使う） -->
+<link rel="stylesheet" href="cluster-index.css">
+<script defer="" src="cluster-index.js"></script>
 <script>
 document.addEventListener('keydown', function(e) {
   if (e.target && /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return;
