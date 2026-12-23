@@ -21,7 +21,7 @@ def mail_bars(line=None):
 
 ::: {.columns}
 ::: {.column width="50%"}
-::: {.prompt}
+::: {style="border:2px solid #14202b; padding:0.4em 1em;"}
 **当選のお知らせ!!!**
 
 おめでとうございます!!
@@ -29,7 +29,7 @@ def mail_bars(line=None):
 :::
 :::
 ::: {.column width="50%"}
-::: {.prompt}
+::: {style="border:2px solid #14202b; padding:0.4em 1em;"}
 **明日の打ち合わせ**
 
 会議室が変わりました。

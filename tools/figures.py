@@ -72,11 +72,11 @@ def tree_figure(root, size=(10.5, 4.6)):
                 ax.text(x + dx * 0.62, y - 0.48, word, ha="right" if dx < 0 else "left", va="bottom", fontsize=11, color=GRAY)
                 draw(child, x + dx, y - 1, half / 2)
             ax.text(x, y, f"{node[0]}\nsurvived {p}, died {n}", ha="center", va="center", fontsize=12.5, zorder=3,
-                    bbox=dict(boxstyle="round,pad=0.45", facecolor="white", edgecolor="black", linewidth=1.4))
+                    bbox=dict(boxstyle="square,pad=0.45", facecolor="white", edgecolor="black", linewidth=1.4))
         else:
             color = POSITIVE if p >= n else NEGATIVE
             ax.text(x, y, f"survived {p}, died {n}\n→ {'survived' if p >= n else 'died'}", ha="center", va="center", fontsize=12.5, zorder=3, color="white",
-                    fontweight="bold", bbox=dict(boxstyle="round,pad=0.45", facecolor=color, edgecolor=color))
+                    fontweight="bold", bbox=dict(boxstyle="square,pad=0.45", facecolor=color, edgecolor=color))
 
     def depth(node):
         return 1 + max(depth(node[1]), depth(node[2])) if isinstance(node[0], str) else 0
